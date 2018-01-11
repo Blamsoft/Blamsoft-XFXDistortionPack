@@ -103,6 +103,29 @@ void DC9Module::step() {
 	outputs[OUT2_OUTPUT].value = output_2;
 }
 
+struct XFXOverdriveKnob : SVGKnob {
+    XFXOverdriveKnob() {
+        box.size = Vec(36, 36);
+        minAngle = -0.75*M_PI;
+        maxAngle = 0.75*M_PI;
+        setSVG(SVG::load(assetPlugin(plugin, "res/XFXOverdriveKnob.svg")));
+    }
+};
+
+struct XFXOverdrivePort : SVGPort {
+	XFXOverdrivePort() {
+		background->svg = SVG::load(assetPlugin(plugin, "res/XFXOverdrivePort.svg"));
+		background->wrap();
+		box.size = background->box.size;
+	}
+};
+
+struct XFXOverdriveSwitch : SVGSwitch, ToggleSwitch {
+	XFXOverdriveSwitch() {
+		addFrame(SVG::load(assetPlugin(plugin, "res/XFXOverdriveSwitch0.svg")));
+		addFrame(SVG::load(assetPlugin(plugin, "res/XFXOverdriveSwitch1.svg")));
+	}
+};
 
 DC9ModuleWidget::DC9ModuleWidget() {
 	DC9Module *module = new DC9Module();
@@ -112,7 +135,7 @@ DC9ModuleWidget::DC9ModuleWidget() {
 	{
 		SVGPanel *panel = new SVGPanel();
 		panel->box.size = box.size;
-		panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXOverdrive.svg")));
+		panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXOverdrivePanel.svg")));
 		addChild(panel);
 	}
 
@@ -121,21 +144,21 @@ DC9ModuleWidget::DC9ModuleWidget() {
 	addChild(createScrew<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-	addParam(createParam<CKSS>(Vec(1000+box.size.x/2-8, 38), module, DC9Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
+	addParam(createParam<XFXOverdriveSwitch>(Vec(box.size.x/2 - 6.065, 37.4), module, DC9Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
 
-	addParam(createParam<Davies1900hBlackKnob>(Vec(1000+1.5*box.size.x/2.0 - 36/2, 80), module, DC9Module::TONE_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<Davies1900hBlackKnob>(Vec(1000+1.5*box.size.x/2.0 - 36/2, 133), module, DC9Module::DRIVE_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<Davies1900hBlackKnob>(Vec(1000+1.5*box.size.x/2.0 - 36/2, 186), module, DC9Module::MIX_PARAM, 0.0, 1.0, 1.0));
-	addParam(createParam<Davies1900hBlackKnob>(Vec(1000+1.5*box.size.x/2.0 - 36/2, 248), module, DC9Module::LEVEL_PARAM, 0.0, 1.0, 0.75));
+	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC9Module::TONE_PARAM, 0.0, 1.0, 0.5));
+	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC9Module::DRIVE_PARAM, 0.0, 1.0, 0.5));
+	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 203.3 - 33.44/2), module, DC9Module::MIX_PARAM, 0.0, 1.0, 1.0));
+	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 257.0 - 33.44/2), module, DC9Module::LEVEL_PARAM, 0.0, 1.0, 0.75));
 
-	addInput(createInput<PJ301MPort>(Vec(1000+box.size.x/9.0 - 23/2.0, 86), module, DC9Module::TONE_INPUT));
-	addInput(createInput<PJ301MPort>(Vec(1000+box.size.x/9.0 - 23/2.0, 139), module, DC9Module::DRIVE_INPUT));
-	addInput(createInput<PJ301MPort>(Vec(1000+box.size.x/9.0 - 23/2.0, 192), module, DC9Module::MIX_INPUT));
-	addInput(createInput<PJ301MPort>(Vec(1000+box.size.x/9.0 - 23/2.0, 254), module, DC9Module::LEVEL_INPUT));
+	addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 95.0 - 10.08), module, DC9Module::TONE_INPUT));
+	addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 149.5 - 10.08), module, DC9Module::DRIVE_INPUT));
+	addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 203.3 - 10.08), module, DC9Module::MIX_INPUT));
+	addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 257.0 - 10.08), module, DC9Module::LEVEL_INPUT));
 
-	addInput(createInput<PJ301MPort>(Vec(1000+10, 295), module, DC9Module::IN1_INPUT));
-	addInput(createInput<PJ301MPort>(Vec(1000+35, 295), module, DC9Module::IN2_INPUT));
+	addInput(createInput<XFXOverdrivePort>(Vec(19.3 - 11.635, 305.4 - 10.08), module, DC9Module::IN1_INPUT));
+	addInput(createInput<XFXOverdrivePort>(Vec(47.0 - 11.635, 305.4 - 10.08), module, DC9Module::IN2_INPUT));
 
-	addOutput(createOutput<PJ301MPort>(Vec(1000+10, 325), module, DC9Module::OUT1_OUTPUT));
-	addOutput(createOutput<PJ301MPort>(Vec(1000+35, 325), module, DC9Module::OUT2_OUTPUT));
+	addOutput(createOutput<XFXOverdrivePort>(Vec(19.3 - 11.635, 332.7 - 10.08), module, DC9Module::OUT1_OUTPUT));
+	addOutput(createOutput<XFXOverdrivePort>(Vec(47.0 - 11.635, 332.7 - 10.08), module, DC9Module::OUT2_OUTPUT));
 }
