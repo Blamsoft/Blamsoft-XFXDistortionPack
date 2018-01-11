@@ -1,8 +1,10 @@
 #include "../XFXDistortionPack.hpp"
-#include "types.h"
+#include "../common/types.h"
 #include "properties.h"
 #include "outputs.h"
 #include "dsp.h"
+
+using namespace XFXOverdrive;
 
 struct DC9Module : Module {
 	enum ParamIds {
@@ -32,19 +34,34 @@ struct DC9Module : Module {
 	};
 
 	data_t *dsp_properties;
+	data_t *prev_dsp_properties;
 	outputs_t *dsp_outputs;
 	dsp_t *dsp_state;
+	dsp_t *prev_dsp_state;
+
+	double cross_fade_counter;
+	double cross_fade_increment;
+	bool cross_fade;
+	int onoffbypass_prev;
 
 	DC9Module() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
 		dsp_properties = new data_t();
+		prev_dsp_properties = new data_t();
 		dsp_outputs = new outputs_t();
 		dsp_state = new dsp_t(dsp_properties, dsp_outputs);
+		prev_dsp_state = new dsp_t(prev_dsp_properties, dsp_outputs);
+		cross_fade_counter = 0;
+		cross_fade = false;
+		onoffbypass_prev = 2;
+		cross_fade_increment = 20;
 	}
 
 	~DC9Module() {
 		delete dsp_properties;
+		delete prev_dsp_properties;
 		delete dsp_outputs;
 		delete dsp_state;
+		delete prev_dsp_state;
 	}
 	
 	void step() override;
@@ -60,12 +77,30 @@ void DC9Module::step() {
 	dsp_properties->system_sample_rate = engineGetSampleRate();
 	dsp_properties->quality = 2;
 
+	int onoffbypass = 0;
 	if (params[ENABLE_PARAM].value > 0) {
-		dsp_properties->onoffbypass = 1;
+		onoffbypass = 1;
 	}
 	else {
-		dsp_properties->onoffbypass = 2;
+		onoffbypass = 2;
 	}
+	if (onoffbypass != onoffbypass_prev) {
+		data_t *swap_properties = prev_dsp_properties;
+		prev_dsp_properties = dsp_properties;
+		dsp_properties = swap_properties;
+		// Swap DSP
+		dsp_t *swap_dsp_state = prev_dsp_state;
+		prev_dsp_state = dsp_state;
+		dsp_state = swap_dsp_state;
+		// Initialize
+		dsp_properties->copy(prev_dsp_properties);
+		dsp_state->init(prev_dsp_state);
+		// Start cross fade
+		cross_fade = true;
+		cross_fade_counter = 0.0;
+		onoffbypass_prev = onoffbypass;
+	}
+	dsp_properties->onoffbypass = onoffbypass;
 
 	dsp_properties->tone_with_cv = params[TONE_PARAM].value;
 	dsp_properties->tone_with_cv += 0.1*inputs[TONE_INPUT].value;
@@ -84,7 +119,7 @@ void DC9Module::step() {
 	dsp_properties->mix_with_cv = clampf(dsp_properties->mix_with_cv, 0.0, 1.0);
 
 	TJBox_AudioSample input_1 = inputs[IN1_INPUT].value; 
-	TJBox_AudioSample input_2 = inputs[IN2_INPUT].value; 
+	TJBox_AudioSample input_2 = inputs[IN2_INPUT].value;
 	
 	TJBox_AudioSample *input_buffers[2];
 	input_buffers[0] = &input_1;
@@ -99,8 +134,35 @@ void DC9Module::step() {
 	
 	dsp_state->process(input_buffers, output_buffers, 1);
 
-	outputs[OUT1_OUTPUT].value = output_1;
-	outputs[OUT2_OUTPUT].value = output_2;
+	if (cross_fade) {
+		TJBox_AudioSample *input_buffers_prev[2];
+		input_buffers_prev[0] = &input_1;
+		input_buffers_prev[1] = &input_2;
+
+		TJBox_AudioSample output_1_prev = 0.0; 
+		TJBox_AudioSample output_2_prev = 0.0; 
+		
+		TJBox_AudioSample *output_buffers_prev[2];
+		output_buffers_prev[0] = &output_1_prev;
+		output_buffers_prev[1] = &output_2_prev;
+		
+		prev_dsp_state->process(input_buffers_prev, output_buffers_prev, 1);
+
+		double cross_fader = (double)cross_fade_counter/dsp_properties->system_sample_rate;
+		outputs[OUT1_OUTPUT].value = cross_fader*output_1 + (1.0-cross_fader)*output_1_prev;
+		outputs[OUT2_OUTPUT].value = cross_fader*output_2 + (1.0-cross_fader)*output_2_prev;
+
+		if (cross_fade_counter < dsp_properties->system_sample_rate) {
+        	cross_fade_counter += cross_fade_increment;
+        }
+		if (cross_fade_counter >= dsp_properties->system_sample_rate) {
+            cross_fade = false;
+        }
+	}
+	else {
+		outputs[OUT1_OUTPUT].value = output_1;
+		outputs[OUT2_OUTPUT].value = output_2;
+	}
 }
 
 struct XFXOverdriveKnob : SVGKnob {

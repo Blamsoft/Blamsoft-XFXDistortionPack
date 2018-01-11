@@ -20,6 +20,8 @@
 #define QUALITY_NORMAL 2
 #define QUALITY_SPLURGE 3
 
+namespace XFXOverdrive {
+
 class data_t {
 private:
     int counter;
@@ -167,4 +169,4 @@ public:
     }
 };
 
-
+}

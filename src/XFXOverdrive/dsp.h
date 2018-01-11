@@ -1,5 +1,7 @@
 #define BATCH_SIZE 64
 
+namespace XFXOverdrive {
+
 class dsp_t {
 private:
 	class simulation_t *simulation_l;
@@ -32,3 +34,5 @@ public:
 	void process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **output_buffers, int batch_size);
 	void transport(double play_position);
 };
+
+}

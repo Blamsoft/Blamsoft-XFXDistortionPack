@@ -1,10 +1,12 @@
-#include "types.h"
+#include "../common/types.h"
 #include "properties.h"
 #include "outputs.h"
-#include "circular.h"
+#include "../common/circular.h"
 #include "simulation.h"
-#include "resample.h"
+#include "../common/resample.h"
 #include "dsp.h"
+
+namespace XFXOverdrive {
 
 // --- Public ---
 dsp_t::dsp_t(data_t const *const properties_init, outputs_t *const outputs_init) : 
@@ -151,4 +153,6 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 		if (output_buffers[AUDIO_IN_L][i] > kJBox_SilentThreshold || output_buffers[AUDIO_IN_L][i] < -kJBox_SilentThreshold) channel_l_active = true;
 		if (output_buffers[AUDIO_IN_R][i] > kJBox_SilentThreshold || output_buffers[AUDIO_IN_R][i] < -kJBox_SilentThreshold) channel_r_active = true;
 	}
+}
+
 }

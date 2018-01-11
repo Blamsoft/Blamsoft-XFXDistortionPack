@@ -1,6 +1,8 @@
-#include "types.h"
+#include "../common/types.h"
 #define CONST_DOUBLE_TYPE const TJBox_UInt64
 #define TABLE_DOUBLE_TYPE TJBox_UInt64
+
+namespace XFXOverdrive {
 
 class gain_t {
 private:
@@ -108,3 +110,4 @@ public:
 	simulation_t(void);
 };
 
+}

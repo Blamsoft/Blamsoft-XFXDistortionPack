@@ -1,10 +1,12 @@
 #include <math.h>
-#include "types.h"
+#include "../common/types.h"
 #include "sinh.h"
-#include "circular.h"
+#include "../common/circular.h"
 #include "simulation.h"
 
 #define my_fabs(x) ((x) > 0 ? (x) : -(x))
+
+namespace XFXOverdrive {
 
 /*
 inline double sinh_lookup(double x) {
@@ -422,3 +424,4 @@ double simulation_t::tick(int system_sample_rate, double input) {
 	return signal;
 }
 
+}

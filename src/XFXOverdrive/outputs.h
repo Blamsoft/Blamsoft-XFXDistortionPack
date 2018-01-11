@@ -1,5 +1,8 @@
 // DC-9 Overdrive Outputs
 // Copyright 2013 Blamsoft, Inc.
+
+namespace XFXOverdrive {
+
 class outputs_t {
 public:
     // custom_properties
@@ -15,4 +18,4 @@ public:
     }
 };
 
-
+}
