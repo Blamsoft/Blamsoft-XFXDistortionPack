@@ -728,7 +728,7 @@ double simulation_t::tick(int system_sample_rate, double input) {
 	signal = output_buffer->tick(system_sample_rate, signal);
 	signal = mixer->tick(system_sample_rate, input, signal);
 	signal = gain->tick(system_sample_rate, signal);
-	return signal;
+	return 1.5*signal;
 }
 
 }

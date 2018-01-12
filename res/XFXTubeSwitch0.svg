@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12.83" height="21.24" viewBox="0 0 12.83 21.24">
+  <title>XFXTubeSwitch0</title>
+  <g id="Layer_2" data-name="Layer 2">
+    <g id="svg8">
+      <g>
+        <path d="M1.71.35l9.35,0a1.39,1.39,0,0,1,1.39,1.39l.05,17.78a1.39,1.39,0,0,1-1.39,1.39l-9.35,0A1.39,1.39,0,0,1,.38,19.53L.33,1.76A1.4,1.4,0,0,1,1.71.35Z" style="fill: none;stroke: #f4f4e6;stroke-miterlimit: 10;stroke-width: 0.649999976158142px"/>
+        <path d="M1.56,1.11l9.65,0a.56.56,0,0,1,.56.56l.05,17.91a.56.56,0,0,1-.56.56l-9.65,0a.56.56,0,0,1-.56-.56L1,1.67A.56.56,0,0,1,1.56,1.11Z" style="fill: #414042"/>
+        <rect x="1.03" y="17.25" width="10.76" height="1.34" transform="translate(-0.05 0.02) rotate(-0.17)" style="fill: #0091c4"/>
+        <path d="M1,18.89v.85a.39.39,0,0,0,.39.38l10,0a.38.38,0,0,0,.38-.38v-.85Z" style="fill: #0091c4"/>
+        <path d="M11.39,10.84l-10,0a.39.39,0,0,0-.39.38v.86l10.76,0v-.84a.38.38,0,0,0-.37-.4Z" style="fill: #0091c4"/>
+        <rect x="1.02" y="12.39" width="10.76" height="1.34" transform="translate(-0.04 0.02) rotate(-0.17)" style="fill: #0091c4"/>
+        <rect x="1.02" y="15.63" width="10.76" height="1.34" transform="translate(-0.05 0.02) rotate(-0.17)" style="fill: #0091c4"/>
+        <rect x="1.02" y="14.01" width="10.76" height="1.34" transform="translate(-0.04 0.02) rotate(-0.17)" style="fill: #0091c4"/>
+      </g>
+    </g>
+  </g>
+</svg>
