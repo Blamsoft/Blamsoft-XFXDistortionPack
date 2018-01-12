@@ -352,6 +352,28 @@ dsp_t::dsp_t(data_t const *const properties_init, outputs_t *const outputs_init)
 	uk_table = new float[TABLE_SAMPLE_COUNT*TABLE_SAMPLE_COUNT];
 }
 
+dsp_t::~dsp_t() {
+	delete in_samples_l;
+	delete in_samples_r;
+	delete up_samples_l;
+	delete up_samples_r;
+	delete dist_samples_l;
+	delete dist_samples_r;
+	delete out_samples_l;
+	delete out_samples_r;
+	delete dry_delay_l;
+	delete dry_delay_r;
+	delete resampler;
+	delete tone_stack_l;
+	delete tone_stack_r;
+	delete simulation_l;
+	delete simulation_r;
+	delete bass_boost_l;
+	delete bass_boost_r;
+	delete[] ua_table;
+	delete[] uk_table;
+}
+
 void dsp_t::reset(void) {
 
 }

@@ -67,7 +67,8 @@ class simulation_t {
 private:
 	tube_circuit_t *tube_circuit;
 public:
-	simulation_t(void);
+	simulation_t();
+	~simulation_t();
 	void set_tables(float *my_ua_table, float *my_uk_table);
 	void set_tube_model(int system_sample_rate, int my_model);
 	double tick(int system_sample_rate, double input);

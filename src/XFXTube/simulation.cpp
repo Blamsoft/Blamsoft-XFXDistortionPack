@@ -969,8 +969,12 @@ void tube_circuit_t::set_tube_model(int system_sample_rate, int my_model) {
 	} while (output_bias_prev != output_bias);
 }
 
-simulation_t::simulation_t(void) {
+simulation_t::simulation_t() {
 	tube_circuit = new tube_circuit_t;
+}
+
+simulation_t::~simulation_t() {
+	delete tube_circuit;
 }
 
 void simulation_t::set_tables(float *my_ua_table, float *my_uk_table) {

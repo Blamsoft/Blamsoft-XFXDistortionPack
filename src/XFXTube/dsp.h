@@ -87,6 +87,7 @@ private:
 public:
 	// Public Interface
 	dsp_t(data_t const *const properties_init, outputs_t *const outputs_init);
+	~dsp_t();
 	void reset(void);
 	void init(dsp_t const *const prev);
 	void process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **output_buffers, int batch_size);
