@@ -1,4 +1,6 @@
 #include <math.h>
+#include <stdio.h>
+#include <string>
 #include "../common/types.h"
 #include "properties.h"
 #include "../common/circular.h"
@@ -178,146 +180,110 @@ void byte_to_ascii(char *buff, unsigned char byte) {
 */
 
 bool dsp_t::load_tables(int internal_sample_rate) {
-	/*
-	TJBox_ObjectRef custom_properties = JBox_GetMotherboardObjectRef("/custom_properties");
-	TJBox_PropertyRef ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_a_192000");
-	TJBox_PropertyRef uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_a_192000");
+	std::string ua_table_file = properties->plugin_path + "/";
+	std::string uk_table_file = properties->plugin_path + "/";
 	switch (internal_sample_rate) {
 		case 48000:
 			switch(properties->model) {
 				case MODEL_A:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_a_48000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_a_48000");
+					ua_table_file += "res/Ua_table_a_48000.blob";
+					uk_table_file += "res/Uk_table_a_48000.blob";
 					break;
 				case MODEL_B:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_b_48000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_b_48000");
+					ua_table_file += "res/Ua_table_b_48000.blob";
+					uk_table_file += "res/Uk_table_b_48000.blob";
 					break;
 				case MODEL_C:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_c_48000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_c_48000");
+					ua_table_file += "res/Ua_table_c_48000.blob";
+					uk_table_file += "res/Uk_table_c_48000.blob";
 					break;
 				case MODEL_D:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_d_48000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_d_48000");
+					ua_table_file += "res/Ua_table_d_48000.blob";
+					uk_table_file += "res/Uk_table_d_48000.blob";
 					break;
 			}
 			break;
 		case 96000:
 			switch(properties->model) {
 				case MODEL_A:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_a_96000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_a_96000");
+					ua_table_file += "res/Ua_table_a_96000.blob";
+					uk_table_file += "res/Uk_table_a_96000.blob";
 					break;
 				case MODEL_B:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_b_96000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_b_96000");
+					ua_table_file += "res/Ua_table_b_96000.blob";
+					uk_table_file += "res/Uk_table_b_96000.blob";
 					break;
 				case MODEL_C:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_c_96000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_c_96000");
+					ua_table_file += "res/Ua_table_c_96000.blob";
+					uk_table_file += "res/Uk_table_c_96000.blob";
 					break;
 				case MODEL_D:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_d_96000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_d_96000");
+					ua_table_file += "res/Ua_table_d_96000.blob";
+					uk_table_file += "res/Uk_table_d_96000.blob";
 					break;
 			}
 			break;
 		case 192000:
 			switch(properties->model) {
 				case MODEL_A:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_a_192000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_a_192000");
+					ua_table_file += "res/Ua_table_a_192000.blob";
+					uk_table_file += "res/Uk_table_a_192000.blob";
 					break;
 				case MODEL_B:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_b_192000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_b_192000");
+					ua_table_file += "res/Ua_table_b_192000.blob";
+					uk_table_file += "res/Uk_table_b_192000.blob";
 					break;
 				case MODEL_C:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_c_192000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_c_192000");
+					ua_table_file += "res/Ua_table_c_192000.blob";
+					uk_table_file += "res/Uk_table_c_192000.blob";
 					break;
 				case MODEL_D:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_d_192000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_d_192000");
+					ua_table_file += "res/Ua_table_d_192000.blob";
+					uk_table_file += "res/Uk_table_d_192000.blob";
 					break;
 			}
 			break;
 		case 384000:
 			switch(properties->model) {
 				case MODEL_A:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_a_384000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_a_384000");
+					ua_table_file += "res/Ua_table_a_384000.blob";
+					uk_table_file += "res/Uk_table_a_384000.blob";
 					break;
 				case MODEL_B:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_b_384000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_b_384000");
+					ua_table_file += "res/Ua_table_b_384000.blob";
+					uk_table_file += "res/Uk_table_b_384000.blob";
 					break;
 				case MODEL_C:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_c_384000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_c_384000");
+					ua_table_file += "res/Ua_table_c_384000.blob";
+					uk_table_file += "res/Uk_table_c_384000.blob";
 					break;
 				case MODEL_D:
-					ua_table_property = JBox_MakePropertyRef(custom_properties, "ua_table_d_384000");
-					uk_table_property = JBox_MakePropertyRef(custom_properties, "uk_table_d_384000");
+					ua_table_file += "res/Ua_table_d_384000.blob";
+					uk_table_file += "res/Uk_table_d_384000.blob";
 					break;
 			}
 			break;
 	}
-	TJBox_Value ua_table_value = JBox_LoadMOMProperty(ua_table_property);
-	TJBox_BLOBInfo ua_blob_info = JBox_GetBLOBInfo(ua_table_value);
-	TJBox_Value uk_table_value = JBox_LoadMOMProperty(uk_table_property);
-	TJBox_BLOBInfo uk_blob_info = JBox_GetBLOBInfo(uk_table_value);
-	*/
-
-	/*
-	char message[100];
-	int size = ua_blob_info.fSize;
-	byte_to_ascii(message+0, *(((unsigned char *)&size)+3));
-	byte_to_ascii(message+2, *(((unsigned char *)&size)+2));
-	byte_to_ascii(message+4, *(((unsigned char *)&size)+1));
-	byte_to_ascii(message+6, *(((unsigned char *)&size)+0));
-	message[8] = 0x20;
-	message[9] = 0x20;
-	size = ua_blob_info.fResidentSize;
-	byte_to_ascii(message+10, *(((unsigned char *)&size)+3));
-	byte_to_ascii(message+12, *(((unsigned char *)&size)+2));
-	byte_to_ascii(message+14, *(((unsigned char *)&size)+1));
-	byte_to_ascii(message+16, *(((unsigned char *)&size)+0));
-	message[18] = 0x20;
-	message[19] = 0x20;
-	size = uk_blob_info.fSize;
-	byte_to_ascii(message+20, *(((unsigned char *)&size)+3));
-	byte_to_ascii(message+22, *(((unsigned char *)&size)+2));
-	byte_to_ascii(message+24, *(((unsigned char *)&size)+1));
-	byte_to_ascii(message+26, *(((unsigned char *)&size)+0));
-	message[28] = 0x20;
-	message[29] = 0x20;
-	size = uk_blob_info.fResidentSize;
-	byte_to_ascii(message+30, *(((unsigned char *)&size)+3));
-	byte_to_ascii(message+32, *(((unsigned char *)&size)+2));
-	byte_to_ascii(message+34, *(((unsigned char *)&size)+1));
-	byte_to_ascii(message+36, *(((unsigned char *)&size)+0));
-	message[38] = 0;
-	JBox_Trace("blam_values.txt", trace_line, message);
-	trace_line++;
-	*/
-
-	/*
-	if (ua_blob_info.fSize != ua_blob_info.fResidentSize) {
-		//WriteDebug("Size: %d, Resident Size: %d\n", ua_blob_info.fSize, ua_blob_info.fResidentSize);
-		//return false;
+	FILE *ua_file_ptr = fopen(ua_table_file.c_str(), "r");
+	if (!ua_file_ptr) {
+		return false;
 	}
-	if (uk_blob_info.fSize != uk_blob_info.fResidentSize) {
-		//WriteDebug("Size: %d, Resident Size: %d\n", ua_blob_info.fSize, ua_blob_info.fResidentSize);
-		//return false;
+	int ua_read = fread(ua_table, 1, TABLE_SAMPLE_COUNT*TABLE_SAMPLE_COUNT, ua_file_ptr);
+	if (ua_read != TABLE_SAMPLE_COUNT*TABLE_SAMPLE_COUNT) {
+		return false;
 	}
-	JBox_GetBLOBData(ua_table_value, 0, sizeof(float)*TABLE_SAMPLE_COUNT*TABLE_SAMPLE_COUNT, (TJBox_UInt8*)ua_table);
-	JBox_GetBLOBData(uk_table_value, 0, sizeof(float)*TABLE_SAMPLE_COUNT*TABLE_SAMPLE_COUNT, (TJBox_UInt8*)uk_table);
+	fclose(ua_file_ptr);
+	FILE *uk_file_ptr = fopen(ua_table_file.c_str(), "r");
+	if (!uk_file_ptr) {
+		return false;
+	}
+	int uk_read = fread(uk_table, 1, TABLE_SAMPLE_COUNT*TABLE_SAMPLE_COUNT, uk_file_ptr);
+	if (uk_read != TABLE_SAMPLE_COUNT*TABLE_SAMPLE_COUNT) {
+		return false;
+	}
+	fclose(uk_file_ptr);
 	simulation_l->set_tables(ua_table, uk_table);
 	simulation_r->set_tables(ua_table, uk_table);
-	//WriteDebug("hi %f\n", ua_table[700*TABLE_SAMPLE_COUNT+600]);
-	*/
 	return true;
 }
 

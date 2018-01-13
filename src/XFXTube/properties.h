@@ -45,6 +45,7 @@ class data_t {
 private:
     int counter;
 public:
+    std::string plugin_path;
     // environment
     int master_tune;
     double master_tune_value;

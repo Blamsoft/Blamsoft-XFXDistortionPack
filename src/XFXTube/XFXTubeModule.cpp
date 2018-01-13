@@ -47,6 +47,10 @@ struct t00bodule : Module {
 	double cross_fade_increment;
 	bool cross_fade;
 	int onoffbypass_prev;
+	int tone_prev;
+	int bass_boost_prev;
+	int model_prev;
+	std::string plugin_path;
 
 	t00bodule() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
 		dsp_properties = new data_t();
@@ -57,6 +61,9 @@ struct t00bodule : Module {
 		cross_fade_counter = 0;
 		cross_fade = false;
 		onoffbypass_prev = 2;
+		tone_prev = 1;
+		bass_boost_prev = 0;
+		model_prev = 0;
 		cross_fade_increment = 20;
 	}
 
@@ -73,7 +80,6 @@ struct t00bodule : Module {
 
 
 void t00bodule::step() {
-	/*
 	dsp_properties->audio_in_l_connected = true;
 	dsp_properties->audio_in_r_connected = true;
 	dsp_properties->audio_out_l_connected = true;
@@ -81,6 +87,7 @@ void t00bodule::step() {
 
 	dsp_properties->system_sample_rate = engineGetSampleRate();
 	dsp_properties->quality = 2;
+	dsp_properties->plugin_path = plugin_path;
 
 	int onoffbypass = 0;
 	if (params[ENABLE_PARAM].value > 0) {
@@ -89,7 +96,26 @@ void t00bodule::step() {
 	else {
 		onoffbypass = 2;
 	}
-	if (onoffbypass != onoffbypass_prev) {
+
+	int tone = 0;
+	if (params[TONE_PARAM].value > 0) {
+		tone = 1;
+	}
+	else {
+		tone = 0;
+	}
+
+	int bass_boost = 0;
+	if (params[XBASS_PARAM].value > 0) {
+		bass_boost = 1;
+	}
+	else {
+		bass_boost = 0;
+	}
+
+	int model = (int)params[MODEL_PARAM].value;
+	
+	if (onoffbypass != onoffbypass_prev || tone != tone_prev || bass_boost != bass_boost_prev || model != model_prev) {
 		data_t *swap_properties = prev_dsp_properties;
 		prev_dsp_properties = dsp_properties;
 		dsp_properties = swap_properties;
@@ -104,16 +130,27 @@ void t00bodule::step() {
 		cross_fade = true;
 		cross_fade_counter = 0.0;
 		onoffbypass_prev = onoffbypass;
+		tone_prev = tone;
+		bass_boost_prev = bass_boost;
+		model_prev = model;
 	}
 	dsp_properties->onoffbypass = onoffbypass;
+	dsp_properties->tone = tone;
+	dsp_properties->bass_boost = bass_boost;
+	dsp_properties->model = model;
 
-	dsp_properties->tone_with_cv = params[TONE_PARAM].value;
-	dsp_properties->tone_with_cv += 0.1*inputs[TONE_INPUT].value;
-	dsp_properties->tone_with_cv = clampf(dsp_properties->tone_with_cv, 0.0, 1.0);
+	dsp_properties->bass = params[BASS_PARAM].value;
+	dsp_properties->bass = clampf(dsp_properties->bass, 0.0, 1.0);
 
-	dsp_properties->drive_with_cv = params[DRIVE_PARAM].value;
-	dsp_properties->drive_with_cv += 0.1*inputs[DRIVE_INPUT].value;
-	dsp_properties->drive_with_cv = clampf(dsp_properties->drive_with_cv, 0.0, 1.0);
+	dsp_properties->mid = params[MID_PARAM].value;
+	dsp_properties->mid = clampf(dsp_properties->mid, 0.0, 1.0);
+
+	dsp_properties->treble = params[TREB_PARAM].value;
+	dsp_properties->treble = clampf(dsp_properties->treble, 0.0, 1.0);
+
+	dsp_properties->dist_with_cv = params[DIST_PARAM].value;
+	dsp_properties->dist_with_cv += 0.1*inputs[DIST_PARAM].value;
+	dsp_properties->dist_with_cv = clampf(dsp_properties->dist_with_cv, 0.0, 1.0);
 
 	dsp_properties->level_with_cv = params[LEVEL_PARAM].value;
 	dsp_properties->level_with_cv += 0.1*inputs[LEVEL_INPUT].value;
@@ -168,7 +205,6 @@ void t00bodule::step() {
 		outputs[OUT1_OUTPUT].value = output_1;
 		outputs[OUT2_OUTPUT].value = output_2;
 	}
-	*/
 }
 
 struct XFXTubeLargeKnob : SVGKnob {
@@ -217,6 +253,7 @@ struct XFXTubeSwitch : SVGSwitch, ToggleSwitch {
 t00bModuleWidget::t00bModuleWidget() {
 	t00bodule *module = new t00bodule();
 	setModule(module);
+	module->plugin_path = plugin->path;
 	box.size = Vec(10*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
 
 	{

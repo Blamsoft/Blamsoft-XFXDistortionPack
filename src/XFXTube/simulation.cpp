@@ -1,4 +1,5 @@
 #include <math.h>
+#include <string>
 #include "../common/types.h"
 #include "simulation.h"
 #include "properties.h"
