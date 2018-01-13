@@ -421,7 +421,7 @@ double simulation_t::tick(int system_sample_rate, double input) {
 	//int mult = system_sample_rate/48000;
 	//double delay = 2.34 + 1.36*(mult-1);
 	signal = mixer->tick(system_sample_rate, dry, signal);
-	return 1.4*signal;
+	return 1.5*signal;
 }
 
 }

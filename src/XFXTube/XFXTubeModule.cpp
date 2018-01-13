@@ -160,6 +160,9 @@ void t00bodule::step() {
 	dsp_properties->mix_with_cv += 0.1*inputs[MIX_INPUT].value;
 	dsp_properties->mix_with_cv = clampf(dsp_properties->mix_with_cv, 0.0, 1.0);
 
+	inputs[IN1_INPUT].value *= 0.2;
+	inputs[IN2_INPUT].value *= 0.2;
+
 	TJBox_AudioSample input_1 = inputs[IN1_INPUT].value; 
 	TJBox_AudioSample input_2 = inputs[IN2_INPUT].value;
 	
@@ -205,6 +208,9 @@ void t00bodule::step() {
 		outputs[OUT1_OUTPUT].value = output_1;
 		outputs[OUT2_OUTPUT].value = output_2;
 	}
+
+	outputs[OUT1_OUTPUT].value *= 5;
+	outputs[OUT2_OUTPUT].value *= 5;
 }
 
 struct XFXTubeLargeKnob : SVGKnob {
@@ -272,7 +278,7 @@ t00bModuleWidget::t00bModuleWidget() {
 
 	addParam(createParam<XFXTubeSmallKnob>(Vec(30.5 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::BASS_PARAM, 0.0, 1.0, 0.5));
 	addParam(createParam<XFXTubeSmallKnob>(Vec(box.size.x/2 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::MID_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXTubeSmallKnob>(Vec(box.size.x - 32 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::MID_PARAM, 0.0, 1.0, 0.5));
+	addParam(createParam<XFXTubeSmallKnob>(Vec(box.size.x - 32 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::TREB_PARAM, 0.0, 1.0, 0.5));
 
 	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 6.065, 138), module, t00bodule::TONE_PARAM, 0.0, 1.0, 1.0));
 	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 6.065, 192.5), module, t00bodule::XBASS_PARAM, 0.0, 1.0, 0.0));	

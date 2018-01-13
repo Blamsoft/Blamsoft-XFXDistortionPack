@@ -118,6 +118,9 @@ void DC9Module::step() {
 	dsp_properties->mix_with_cv += 0.1*inputs[MIX_INPUT].value;
 	dsp_properties->mix_with_cv = clampf(dsp_properties->mix_with_cv, 0.0, 1.0);
 
+	inputs[IN1_INPUT].value *= 0.2;
+	inputs[IN2_INPUT].value *= 0.2;
+
 	TJBox_AudioSample input_1 = inputs[IN1_INPUT].value; 
 	TJBox_AudioSample input_2 = inputs[IN2_INPUT].value;
 	
@@ -163,6 +166,9 @@ void DC9Module::step() {
 		outputs[OUT1_OUTPUT].value = output_1;
 		outputs[OUT2_OUTPUT].value = output_2;
 	}
+
+	outputs[OUT1_OUTPUT].value *= 5;
+	outputs[OUT2_OUTPUT].value *= 5;
 }
 
 struct XFXOverdriveKnob : SVGKnob {

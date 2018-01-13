@@ -988,9 +988,8 @@ void simulation_t::set_tube_model(int system_sample_rate, int model) {
 
 double simulation_t::tick(int system_sample_rate, double input) {
 	double signal = input;
-	signal = tube_circuit->tick(system_sample_rate, tube_circuit->input_gain*input);
+	signal = tube_circuit->tick(system_sample_rate, tube_circuit->input_gain*signal);
 	signal = tube_circuit->output_gain*(signal - tube_circuit->output_bias)/tube_circuit->input_gain;
-	//printf("%f\n", signal);
-	return signal;
+	return 0.4*signal;
 }
 
