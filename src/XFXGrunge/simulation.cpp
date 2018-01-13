@@ -1,20 +1,33 @@
 #include <math.h>
+//#include <stdio.h>
 #include "../common/types.h"
 #include "simulation.h"
-#include "I1_Lookup_48000.h"
-#include "I2_Lookup_48000.h"
-#include "I1_Lookup_96000.h"
-#include "I2_Lookup_96000.h"
+//#define WriteDebug printf
+void WriteDebug(...) {}
+namespace XFXGrunge {
+//#include "I1_Lookup_48000.h"
+//#include "I2_Lookup_48000.h"
+//#include "I1_Lookup_96000.h"
+//#include "I2_Lookup_96000.h"
 #include "I1_Lookup_192000.h"
 #include "I2_Lookup_192000.h"
-#include "I1_Lookup_384000.h"
-#include "I2_Lookup_384000.h"
-#include "I_Lookup_48000.h"
-#include "I_Lookup_96000.h"
+//#include "I1_Lookup_384000.h"
+//#include "I2_Lookup_384000.h"
+//#include "I_Lookup_48000.h"
+//#include "I_Lookup_96000.h"
 #include "I_Lookup_192000.h"
-#include "I_Lookup_384000.h"
+//#include "I_Lookup_384000.h"
 
-namespace XFXGrunge {
+static double I_Lookup_48000(double p) { return 0.0; }
+static double I_Lookup_96000(double p) { return 0.0; }
+static double I_Lookup_384000(double p) { return 0.0; }
+
+static double I1_Lookup_48000(double p1, double p2) { return 0.0; }
+static double I2_Lookup_48000(double p1, double p2) { return 0.0; }
+static double I1_Lookup_96000(double p1, double p2) { return 0.0; }
+static double I2_Lookup_96000(double p1, double p2) { return 0.0; }
+static double I1_Lookup_384000(double p1, double p2) { return 0.0; }
+static double I2_Lookup_384000(double p1, double p2) { return 0.0; }
 
 inline double pow_opt_t::pow_opt(double x, double y) {
 	if (x == x_prev && y == y_prev) {
