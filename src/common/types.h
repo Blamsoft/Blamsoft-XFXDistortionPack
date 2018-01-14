@@ -3,7 +3,7 @@
 
 typedef signed int TJBox_Int32;
 typedef unsigned int TJBox_UInt32;
-typedef long unsigned int TJBox_UInt64;
+typedef unsigned long long int TJBox_UInt64;
 typedef float TJBox_Float32;
 typedef float TJBox_AudioSample;
 #define kJBox_SilentThreshold 1e-12

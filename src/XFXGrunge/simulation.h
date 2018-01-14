@@ -1,5 +1,5 @@
-#define CONST_DOUBLE_TYPE unsigned long
-#define TABLE_DOUBLE_TYPE unsigned long
+#define CONST_DOUBLE_TYPE unsigned long long int
+#define TABLE_DOUBLE_TYPE unsigned long long int
 
 namespace XFXGrunge {   
 
