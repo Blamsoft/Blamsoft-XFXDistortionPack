@@ -226,20 +226,20 @@ bool dsp_t::load_tables(int internal_sample_rate) {
 		case 192000:
 			switch(properties->model) {
 				case MODEL_A:
-					ua_table_file += "res/Ua_table_a_192000.blob";
-					uk_table_file += "res/Uk_table_a_192000.blob";
+					ua_table_file += "res/tube_data_a_1.blob";
+					uk_table_file += "res/tube_data_a_2.blob";
 					break;
 				case MODEL_B:
-					ua_table_file += "res/Ua_table_b_192000.blob";
-					uk_table_file += "res/Uk_table_b_192000.blob";
+					ua_table_file += "res/tube_data_b_1.blob";
+					uk_table_file += "res/tube_data_b_2.blob";
 					break;
 				case MODEL_C:
-					ua_table_file += "res/Ua_table_c_192000.blob";
-					uk_table_file += "res/Uk_table_c_192000.blob";
+					ua_table_file += "res/tube_data_c_1.blob";
+					uk_table_file += "res/tube_data_c_2.blob";
 					break;
 				case MODEL_D:
-					ua_table_file += "res/Ua_table_d_192000.blob";
-					uk_table_file += "res/Uk_table_d_192000.blob";
+					ua_table_file += "res/tube_data_d_1.blob";
+					uk_table_file += "res/tube_data_d_2.blob";
 					break;
 			}
 			break;
