@@ -264,7 +264,7 @@ bool dsp_t::load_tables(int internal_sample_rate) {
 			}
 			break;
 	}
-	FILE *ua_file_ptr = fopen(ua_table_file.c_str(), "r");
+	FILE *ua_file_ptr = fopen(ua_table_file.c_str(), "rb");
 	if (!ua_file_ptr) {
 		return false;
 	}
@@ -273,7 +273,7 @@ bool dsp_t::load_tables(int internal_sample_rate) {
 		return false;
 	}
 	fclose(ua_file_ptr);
-	FILE *uk_file_ptr = fopen(uk_table_file.c_str(), "r");
+	FILE *uk_file_ptr = fopen(uk_table_file.c_str(), "rb");
 	if (!uk_file_ptr) {
 		return false;
 	}
