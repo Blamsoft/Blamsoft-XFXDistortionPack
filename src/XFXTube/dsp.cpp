@@ -120,19 +120,19 @@ bass_boost_t::bass_boost_t(void) : x_n_1(0), y_n_1(0), fc(100), fc_prev(100), gl
 double bass_boost_t::tick(int system_sample_rate, double input, int model) {
 	if (model == MODEL_A) {
 		fc = 118;
-		glo = 1.9;
+		glo = 1.75*1.9;
 	}
 	else if (model == MODEL_B) {
 		fc = 125;
-		glo = 2.0; //1.4211; 
+		glo = 1.75*2.0; //1.4211; 
 	}
 	if (model == MODEL_C) {
 		fc = 137;
-		glo = 2.1; //2.5309; 
+		glo = 1.75*2.1; //2.5309; 
 	}
 	else if (model == MODEL_D) {
 		fc = 142;
-		glo = 2.2; //1.6834; 
+		glo = 1.75*2.2; //1.6834; 
 	}
 	/*
 	else if (model == MODEL_E) {
@@ -418,7 +418,7 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 			dist_with_cv_value_prev = properties->dist_with_cv_value;
 		}
 		if (properties->level_with_cv_value != level_with_cv_value_prev) {
-			my_level = 6.0*pow(properties->level_with_cv_filtered, 3);
+			my_level = 2.0*properties->level_with_cv_filtered*properties->level_with_cv_filtered;
 			level_with_cv_value_prev = properties->level_with_cv_value;
 		}
 		double mix = properties->mix_with_cv_filtered*properties->mix_with_cv_filtered;
@@ -437,7 +437,7 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 					wet = bass_boost_l->tick(properties->system_sample_rate, wet, properties->model);
 				}
 				wet /= 1.0 + 0.75*(2*properties->dist_with_cv_filtered - 1.0);
-				double mixed = -0.25*mix*wet + 1.5*(1 - mix)*input_buffers[AUDIO_IN_L][i];
+				double mixed = -0.25*mix*wet + (1 - mix)*input_buffers[AUDIO_IN_L][i];
                 // Use dry_delay to add latency to mixed
                 dry_delay_l->pushSample(my_level*mixed);
                 dry_delay_l->sync();
@@ -467,7 +467,7 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 				wet /= 1.0 + 0.75*(2*properties->dist_with_cv_filtered - 1.0);
 				dry_delay_l->pushSample(input_buffers[AUDIO_IN_L][i]);
 				dry_delay_l->sync();
-				double mixed = -0.25*mix*wet + 1.5*(1 - mix)*dry_delay_l->readSample(-2*NUMBER_OF_ZERO_CROSSINGS-1);
+				double mixed = -0.25*mix*wet + (1 - mix)*dry_delay_l->readSample(-2*NUMBER_OF_ZERO_CROSSINGS-1);
 				output_buffers[AUDIO_OUT_L][i] = (TJBox_AudioSample)(my_level*mixed);
 			}
 		}
@@ -494,7 +494,7 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 					wet = bass_boost_r->tick(properties->system_sample_rate, wet, properties->model);
 				}
 				wet /= 1.0 + 0.75*(2*properties->dist_with_cv_filtered - 1.0);
-				double mixed = -0.25*mix*wet + 1.5*(1 - mix)*input_buffers[AUDIO_IN_R][i];
+				double mixed = -0.25*mix*wet + (1 - mix)*input_buffers[AUDIO_IN_R][i];
                 // Use dry_delay to add latency to mixed
                 dry_delay_r->pushSample(my_level*mixed);
                 dry_delay_r->sync();
@@ -524,7 +524,7 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 				wet /= 1.0 + 0.75*(2*properties->dist_with_cv_filtered - 1.0);
 				dry_delay_r->pushSample(input_buffers[AUDIO_IN_R][i]);
 				dry_delay_r->sync();
-				double mixed = -0.25*mix*wet + 1.5*(1 - mix)*dry_delay_r->readSample(-2*NUMBER_OF_ZERO_CROSSINGS-1);
+				double mixed = -0.25*mix*wet + (1 - mix)*dry_delay_r->readSample(-2*NUMBER_OF_ZERO_CROSSINGS-1);
 				output_buffers[AUDIO_OUT_R][i] = (TJBox_AudioSample)(my_level*mixed);
 			}
 		}

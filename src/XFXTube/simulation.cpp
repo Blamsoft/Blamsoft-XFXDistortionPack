@@ -990,6 +990,6 @@ double simulation_t::tick(int system_sample_rate, double input) {
 	double signal = input;
 	signal = tube_circuit->tick(system_sample_rate, tube_circuit->input_gain*signal);
 	signal = tube_circuit->output_gain*(signal - tube_circuit->output_bias)/tube_circuit->input_gain;
-	return 0.4*signal;
+	return 2.5*signal;
 }
 

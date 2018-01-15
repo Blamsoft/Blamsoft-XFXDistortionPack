@@ -104,7 +104,7 @@ inline double mixer_t::tick(int system_sample_rate, double input1, double input2
 	if (system_sample_rate) {
 	}
 	double mix_mix = mix*mix;
-	return (1 - mix_mix)*input1 + mix_mix*input2;
+	return (1 - mix_mix)*input1 + 3.0*mix_mix*input2;
 }
 
 output_buffer_t::output_buffer_t(void) : 
@@ -421,7 +421,7 @@ double simulation_t::tick(int system_sample_rate, double input) {
 	//int mult = system_sample_rate/48000;
 	//double delay = 2.34 + 1.36*(mult-1);
 	signal = mixer->tick(system_sample_rate, dry, signal);
-	return 1.5*signal;
+	return signal;
 }
 
 }

@@ -149,7 +149,7 @@ void t00bodule::step() {
 	dsp_properties->treble = clampf(dsp_properties->treble, 0.0, 1.0);
 
 	dsp_properties->dist_with_cv = params[DIST_PARAM].value;
-	dsp_properties->dist_with_cv += 0.1*inputs[DIST_PARAM].value;
+	dsp_properties->dist_with_cv += 0.1*inputs[DIST_INPUT].value;
 	dsp_properties->dist_with_cv = clampf(dsp_properties->dist_with_cv, 0.0, 1.0);
 
 	dsp_properties->level_with_cv = params[LEVEL_PARAM].value;
@@ -274,14 +274,14 @@ t00bModuleWidget::t00bModuleWidget() {
 	addChild(createScrew<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-	addParam(createParam<XFXTubeSwitch>(Vec(box.size.x/2 - 6.065, 37.4), module, t00bodule::ENABLE_PARAM, 0.0, 1.0, 1.0));
+	addParam(createParam<XFXTubeSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, t00bodule::ENABLE_PARAM, 0.0, 1.0, 1.0));
 
 	addParam(createParam<XFXTubeSmallKnob>(Vec(30.5 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::BASS_PARAM, 0.0, 1.0, 0.5));
 	addParam(createParam<XFXTubeSmallKnob>(Vec(box.size.x/2 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::MID_PARAM, 0.0, 1.0, 0.5));
 	addParam(createParam<XFXTubeSmallKnob>(Vec(box.size.x - 32 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::TREB_PARAM, 0.0, 1.0, 0.5));
 
-	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 6.065, 138), module, t00bodule::TONE_PARAM, 0.0, 1.0, 1.0));
-	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 6.065, 192.5), module, t00bodule::XBASS_PARAM, 0.0, 1.0, 0.0));	
+	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 136), module, t00bodule::TONE_PARAM, 0.0, 1.0, 1.0));
+	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 190.5), module, t00bodule::XBASS_PARAM, 0.0, 1.0, 0.0));	
 		
 	addParam(createParam<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 149.5 - 33.44/2), module, t00bodule::DIST_PARAM, 0.0, 1.0, 0.5));
 	addParam(createParam<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 203.3 - 33.44/2), module, t00bodule::MIX_PARAM, 0.0, 1.0, 1.0));

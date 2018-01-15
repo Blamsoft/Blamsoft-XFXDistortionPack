@@ -212,7 +212,7 @@ DC9ModuleWidget::DC9ModuleWidget() {
 	addChild(createScrew<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-	addParam(createParam<XFXOverdriveSwitch>(Vec(box.size.x/2 - 6.065, 37.4), module, DC9Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
+	addParam(createParam<XFXOverdriveSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, DC9Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
 
 	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC9Module::TONE_PARAM, 0.0, 1.0, 0.5));
 	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC9Module::DRIVE_PARAM, 0.0, 1.0, 0.5));
