@@ -13,7 +13,7 @@ void init(rack::Plugin *p) {
 #ifdef VERSION
 	p->version = TOSTRING(VERSION);
 #endif
-	p->website = "https://www.blamsoft.com/vcv-rack/xfx-distortion-pack";
+	p->website = "http://www.blamsoft.com/vcv-rack/xfx-distortion-pack/";
 	p->manual = "http://blamsoft.com/wp-content/uploads/2018/01/XFXDistortionPackUserManual.pdf";
 
 	// For each module, specify the ModuleWidget subclass, manufacturer slug (for saving in patches), manufacturer human-readable name, module slug, and module name
