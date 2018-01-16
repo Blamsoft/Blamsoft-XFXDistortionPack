@@ -104,7 +104,7 @@ inline double mixer_t::tick(int system_sample_rate, double input1, double input2
 	if (system_sample_rate) {
 	}
 	double mix_mix = mix*mix;
-	return (1 - mix_mix)*input1 + 3.0*mix_mix*input2;
+	return (1 - mix_mix)*input1 + 2.75*mix_mix*input2;
 }
 
 output_buffer_t::output_buffer_t(void) : 
@@ -383,7 +383,7 @@ simulation_t::simulation_t(void) {
 }
 
 void simulation_t::set_drive(double drive) {
-	clipping_amp_ode->drive = drive*drive*drive;
+	clipping_amp_ode->drive = 1.6*drive*drive*drive;
 }
 
 void simulation_t::set_tone(double tone) {
