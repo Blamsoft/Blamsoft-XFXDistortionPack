@@ -10,8 +10,8 @@
           <path id="path3771" d="M20.67,3.7a.79.79,0,1,1-.79-.79A.79.79,0,0,1,20.67,3.7Z" style="fill: #0091c4"/>
           <circle id="path3381" cx="19.87" cy="1.15" r="0.79" style="fill: red"/>
         </g>
-        <line x1="19.87" y1="16.62" x2="19.87" y2="8.13" style="fill: none;stroke: #0091c4;stroke-width: 2px"/>
-        <line x1="19.87" y1="2.39" x2="19.87" style="fill: none;stroke: #0091c4;stroke-width: 2px"/>
+        <line x1="19.87" y1="16.62" x2="19.87" y2="8.13" style="fill: none;stroke: #0091c4;stroke-width: 2.2px"/>
+        <line x1="19.87" y1="2.39" x2="19.87" style="fill: none;stroke: #0091c4;stroke-width: 2.2px"/>
       </g>
     </g>
   </g>

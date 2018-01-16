@@ -280,8 +280,8 @@ t00bModuleWidget::t00bModuleWidget() {
 	addParam(createParam<XFXTubeSmallKnob>(Vec(box.size.x/2 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::MID_PARAM, 0.0, 1.0, 0.5));
 	addParam(createParam<XFXTubeSmallKnob>(Vec(box.size.x - 32 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::TREB_PARAM, 0.0, 1.0, 0.5));
 
-	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 136 + 12), module, t00bodule::TONE_PARAM, 0.0, 1.0, 1.0));
-	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 190.5 + 12), module, t00bodule::XBASS_PARAM, 0.0, 1.0, 0.0));	
+	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 148.8 - 26.646/2), module, t00bodule::TONE_PARAM, 0.0, 1.0, 1.0));
+	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 203.3 - 26.646/2), module, t00bodule::XBASS_PARAM, 0.0, 1.0, 0.0));	
 		
 	addParam(createParam<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 148.8 - 33.44/2), module, t00bodule::DIST_PARAM, 0.0, 1.0, 0.5));
 	addParam(createParam<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 203.3 - 33.44/2), module, t00bodule::MIX_PARAM, 0.0, 1.0, 1.0));
