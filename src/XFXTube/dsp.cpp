@@ -436,7 +436,7 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 				if (properties->bass_boost == BASS_BOOST_ON) {
 					wet = bass_boost_l->tick(properties->system_sample_rate, wet, properties->model);
 				}
-				wet /= 1.0 + 0.75*(2*properties->dist_with_cv_filtered - 1.0);
+				wet /= 1.0 + 0.25*(2*properties->dist_with_cv_filtered - 1.0);
 				double mixed = -0.25*mix*wet + (1 - mix)*input_buffers[AUDIO_IN_L][i];
                 // Use dry_delay to add latency to mixed
                 dry_delay_l->pushSample(my_level*mixed);
@@ -464,7 +464,7 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 				if (properties->bass_boost == BASS_BOOST_ON) {
 					wet = bass_boost_l->tick(properties->system_sample_rate, wet, properties->model);
 				}
-				wet /= 1.0 + 0.75*(2*properties->dist_with_cv_filtered - 1.0);
+				wet /= 1.0 + 0.25*(2*properties->dist_with_cv_filtered - 1.0);
 				dry_delay_l->pushSample(input_buffers[AUDIO_IN_L][i]);
 				dry_delay_l->sync();
 				double mixed = -0.25*mix*wet + (1 - mix)*dry_delay_l->readSample(-2*NUMBER_OF_ZERO_CROSSINGS-1);
@@ -493,7 +493,7 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 				if (properties->bass_boost == BASS_BOOST_ON) {
 					wet = bass_boost_r->tick(properties->system_sample_rate, wet, properties->model);
 				}
-				wet /= 1.0 + 0.75*(2*properties->dist_with_cv_filtered - 1.0);
+				wet /= 1.0 + 0.25*(2*properties->dist_with_cv_filtered - 1.0);
 				double mixed = -0.25*mix*wet + (1 - mix)*input_buffers[AUDIO_IN_R][i];
                 // Use dry_delay to add latency to mixed
                 dry_delay_r->pushSample(my_level*mixed);
@@ -521,7 +521,7 @@ void dsp_t::process(TJBox_AudioSample **input_buffers, TJBox_AudioSample **outpu
 				if (properties->bass_boost == BASS_BOOST_ON) {
 					wet = bass_boost_r->tick(properties->system_sample_rate, wet, properties->model);
 				}
-				wet /= 1.0 + 0.75*(2*properties->dist_with_cv_filtered - 1.0);
+				wet /= 1.0 + 0.25*(2*properties->dist_with_cv_filtered - 1.0);
 				dry_delay_r->pushSample(input_buffers[AUDIO_IN_R][i]);
 				dry_delay_r->sync();
 				double mixed = -0.25*mix*wet + (1 - mix)*dry_delay_r->readSample(-2*NUMBER_OF_ZERO_CROSSINGS-1);
