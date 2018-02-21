@@ -16,10 +16,10 @@ void init(rack::Plugin *p) {
 	p->website = "http://www.blamsoft.com/vcv-rack/xfx-distortion-pack/";
 	p->manual = "http://blamsoft.com/wp-content/uploads/2018/01/XFXDistortionPackUserManual.pdf";
 
-	// For each module, specify the ModuleWidget subclass, manufacturer slug (for saving in patches), manufacturer human-readable name, module slug, and module name
-	p->addModel(createModel<DC1ModuleWidget>("Blamsoft", "Blamsoft-XFXGrunge", "XFX Grunge", EFFECT_TAG, DISTORTION_TAG));
-	p->addModel(createModel<DC9ModuleWidget>("Blamsoft", "Blamsoft-XFXOverdrive", "XFX Overdrive", EFFECT_TAG, DISTORTION_TAG));
-	p->addModel(createModel<t00bModuleWidget>("Blamsoft", "Blamsoft-XFXTube", "XFX Tube", EFFECT_TAG, DISTORTION_TAG));
+	// Add all Models defined throughout the plugin
+	p->addModel(modelDC1Module);
+	p->addModel(modelDC9Module);
+	p->addModel(modelt00bModule);
 
 	// Any other plugin initialization may go here.
 	// As an alternative, consider lazy-loading assets and lookup tables when your module is created to reduce startup times of Rack.

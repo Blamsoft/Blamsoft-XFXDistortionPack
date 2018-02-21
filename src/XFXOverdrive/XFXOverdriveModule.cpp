@@ -104,19 +104,19 @@ void DC9Module::step() {
 
 	dsp_properties->tone_with_cv = params[TONE_PARAM].value;
 	dsp_properties->tone_with_cv += 0.1*inputs[TONE_INPUT].value;
-	dsp_properties->tone_with_cv = clampf(dsp_properties->tone_with_cv, 0.0, 1.0);
+	dsp_properties->tone_with_cv = clamp(dsp_properties->tone_with_cv, 0.0f, 1.0f);
 
 	dsp_properties->drive_with_cv = params[DRIVE_PARAM].value;
 	dsp_properties->drive_with_cv += 0.1*inputs[DRIVE_INPUT].value;
-	dsp_properties->drive_with_cv = clampf(dsp_properties->drive_with_cv, 0.0, 1.0);
+	dsp_properties->drive_with_cv = clamp(dsp_properties->drive_with_cv, 0.0f, 1.0f);
 
 	dsp_properties->level_with_cv = params[LEVEL_PARAM].value;
 	dsp_properties->level_with_cv += 0.1*inputs[LEVEL_INPUT].value;
-	dsp_properties->level_with_cv = clampf(dsp_properties->level_with_cv, 0.0, 1.0);
+	dsp_properties->level_with_cv = clamp(dsp_properties->level_with_cv, 0.0f, 1.0f);
 
 	dsp_properties->mix_with_cv = params[MIX_PARAM].value;
 	dsp_properties->mix_with_cv += 0.1*inputs[MIX_INPUT].value;
-	dsp_properties->mix_with_cv = clampf(dsp_properties->mix_with_cv, 0.0, 1.0);
+	dsp_properties->mix_with_cv = clamp(dsp_properties->mix_with_cv, 0.0f, 1.0f);
 
 	inputs[IN1_INPUT].value *= 0.2;
 	inputs[IN2_INPUT].value *= 0.2;
@@ -195,38 +195,40 @@ struct XFXOverdriveSwitch : SVGSwitch, ToggleSwitch {
 	}
 };
 
-DC9ModuleWidget::DC9ModuleWidget() {
-	DC9Module *module = new DC9Module();
-	setModule(module);
-	box.size = Vec(6*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
+struct DC9ModuleWidget : ModuleWidget {
+	DC9ModuleWidget(DC9Module *module) : ModuleWidget(module) {
+		box.size = Vec(6*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
 
-	{
-		SVGPanel *panel = new SVGPanel();
-		panel->box.size = box.size;
-		panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXOverdrivePanel.svg")));
-		addChild(panel);
+		{
+			SVGPanel *panel = new SVGPanel();
+			panel->box.size = box.size;
+			panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXOverdrivePanel.svg")));
+			addChild(panel);
+		}
+
+		addChild(Widget::create<ScrewSilver>(Vec(0, 0)));
+		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, 0)));
+		addChild(Widget::create<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+
+		addParam(ParamWidget::create<XFXOverdriveSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, DC9Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
+
+		addParam(ParamWidget::create<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC9Module::TONE_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC9Module::DRIVE_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 203.3 - 33.44/2), module, DC9Module::MIX_PARAM, 0.0, 1.0, 1.0));
+		addParam(ParamWidget::create<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 257.0 - 33.44/2), module, DC9Module::LEVEL_PARAM, 0.0, 1.0, 0.75));
+
+		addInput(Port::create<XFXOverdrivePort>(Vec(21.3 - 11.635, 95.0 - 10.08), Port::INPUT, module, DC9Module::TONE_INPUT));
+		addInput(Port::create<XFXOverdrivePort>(Vec(21.3 - 11.635, 149.5 - 10.08), Port::INPUT, module, DC9Module::DRIVE_INPUT));
+		addInput(Port::create<XFXOverdrivePort>(Vec(21.3 - 11.635, 203.3 - 10.08), Port::INPUT, module, DC9Module::MIX_INPUT));
+		addInput(Port::create<XFXOverdrivePort>(Vec(21.3 - 11.635, 257.0 - 10.08), Port::INPUT, module, DC9Module::LEVEL_INPUT));
+
+		addInput(Port::create<XFXOverdrivePort>(Vec(19.3 - 11.635, 305.4 - 10.08), Port::INPUT, module, DC9Module::IN1_INPUT));
+		addInput(Port::create<XFXOverdrivePort>(Vec(47.0 - 11.635, 305.4 - 10.08), Port::INPUT, module, DC9Module::IN2_INPUT));
+
+		addOutput(Port::create<XFXOverdrivePort>(Vec(19.3 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, DC9Module::OUT1_OUTPUT));
+		addOutput(Port::create<XFXOverdrivePort>(Vec(47.0 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, DC9Module::OUT2_OUTPUT));
 	}
+};
 
-	addChild(createScrew<ScrewSilver>(Vec(0, 0)));
-	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, 0)));
-	addChild(createScrew<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-
-	addParam(createParam<XFXOverdriveSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, DC9Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
-
-	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC9Module::TONE_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC9Module::DRIVE_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 203.3 - 33.44/2), module, DC9Module::MIX_PARAM, 0.0, 1.0, 1.0));
-	addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 257.0 - 33.44/2), module, DC9Module::LEVEL_PARAM, 0.0, 1.0, 0.75));
-
-	addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 95.0 - 10.08), module, DC9Module::TONE_INPUT));
-	addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 149.5 - 10.08), module, DC9Module::DRIVE_INPUT));
-	addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 203.3 - 10.08), module, DC9Module::MIX_INPUT));
-	addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 257.0 - 10.08), module, DC9Module::LEVEL_INPUT));
-
-	addInput(createInput<XFXOverdrivePort>(Vec(19.3 - 11.635, 305.4 - 10.08), module, DC9Module::IN1_INPUT));
-	addInput(createInput<XFXOverdrivePort>(Vec(47.0 - 11.635, 305.4 - 10.08), module, DC9Module::IN2_INPUT));
-
-	addOutput(createOutput<XFXOverdrivePort>(Vec(19.3 - 11.635, 332.7 - 10.08), module, DC9Module::OUT1_OUTPUT));
-	addOutput(createOutput<XFXOverdrivePort>(Vec(47.0 - 11.635, 332.7 - 10.08), module, DC9Module::OUT2_OUTPUT));
-}
+Model *modelDC9Module = Model::create<DC9Module, DC9ModuleWidget>("Blamsoft", "Blamsoft-XFXOverdrive", "XFX Overdrive", EFFECT_TAG, DISTORTION_TAG);

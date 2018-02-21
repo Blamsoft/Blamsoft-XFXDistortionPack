@@ -104,19 +104,19 @@ void DC1Module::step() {
 
 	dsp_properties->tone_with_cv = params[TONE_PARAM].value;
 	dsp_properties->tone_with_cv += 0.1*inputs[TONE_INPUT].value;
-	dsp_properties->tone_with_cv = clampf(dsp_properties->tone_with_cv, 0.0, 1.0);
+	dsp_properties->tone_with_cv = clamp(dsp_properties->tone_with_cv, 0.0f, 1.0f);
 
 	dsp_properties->dist_with_cv = params[DIST_PARAM].value;
 	dsp_properties->dist_with_cv += 0.1*inputs[DIST_INPUT].value;
-	dsp_properties->dist_with_cv = clampf(dsp_properties->dist_with_cv, 0.0, 1.0);
+	dsp_properties->dist_with_cv = clamp(dsp_properties->dist_with_cv, 0.0f, 1.0f);
 
 	dsp_properties->level_with_cv = params[LEVEL_PARAM].value;
 	dsp_properties->level_with_cv += 0.1*inputs[LEVEL_INPUT].value;
-	dsp_properties->level_with_cv = clampf(dsp_properties->level_with_cv, 0.0, 1.0);
+	dsp_properties->level_with_cv = clamp(dsp_properties->level_with_cv, 0.0f, 1.0f);
 
 	dsp_properties->mix_with_cv = params[MIX_PARAM].value;
 	dsp_properties->mix_with_cv += 0.1*inputs[MIX_INPUT].value;
-	dsp_properties->mix_with_cv = clampf(dsp_properties->mix_with_cv, 0.0, 1.0);
+	dsp_properties->mix_with_cv = clamp(dsp_properties->mix_with_cv, 0.0f, 1.0f);
 
 	inputs[IN1_INPUT].value *= 0.2;
 	inputs[IN2_INPUT].value *= 0.2;
@@ -195,38 +195,40 @@ struct XFXGrungeSwitch : SVGSwitch, ToggleSwitch {
 	}
 };
 
-DC1ModuleWidget::DC1ModuleWidget() {
-	DC1Module *module = new DC1Module();
-	setModule(module);
-	box.size = Vec(6*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
+struct DC1ModuleWidget : ModuleWidget {
+	DC1ModuleWidget(DC1Module *module) : ModuleWidget(module) {
+		box.size = Vec(6*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
 
-	{
-		SVGPanel *panel = new SVGPanel();
-		panel->box.size = box.size;
-		panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXGrungePanel.svg")));
-		addChild(panel);
+		{
+			SVGPanel *panel = new SVGPanel();
+			panel->box.size = box.size;
+			panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXGrungePanel.svg")));
+			addChild(panel);
+		}
+
+		addChild(Widget::create<ScrewSilver>(Vec(0, 0)));
+		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, 0)));
+		addChild(Widget::create<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+
+		addParam(ParamWidget::create<XFXGrungeSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, DC1Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
+
+		addParam(ParamWidget::create<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC1Module::TONE_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC1Module::DIST_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 203.3 - 33.44/2), module, DC1Module::MIX_PARAM, 0.0, 1.0, 1.0));
+		addParam(ParamWidget::create<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 257.0 - 33.44/2), module, DC1Module::LEVEL_PARAM, 0.0, 1.0, 0.75));
+
+		addInput(Port::create<XFXGrungePort>(Vec(21.3 - 11.635, 95.0 - 10.08), Port::INPUT, module, DC1Module::TONE_INPUT));
+		addInput(Port::create<XFXGrungePort>(Vec(21.3 - 11.635, 149.5 - 10.08), Port::INPUT, module, DC1Module::DIST_INPUT));
+		addInput(Port::create<XFXGrungePort>(Vec(21.3 - 11.635, 203.3 - 10.08), Port::INPUT, module, DC1Module::MIX_INPUT));
+		addInput(Port::create<XFXGrungePort>(Vec(21.3 - 11.635, 257.0 - 10.08), Port::INPUT, module, DC1Module::LEVEL_INPUT));
+
+		addInput(Port::create<XFXGrungePort>(Vec(19.3 - 11.635, 305.4 - 10.08), Port::INPUT, module, DC1Module::IN1_INPUT));
+		addInput(Port::create<XFXGrungePort>(Vec(47.0 - 11.635, 305.4 - 10.08), Port::INPUT, module, DC1Module::IN2_INPUT));
+
+		addOutput(Port::create<XFXGrungePort>(Vec(19.3 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, DC1Module::OUT1_OUTPUT));
+		addOutput(Port::create<XFXGrungePort>(Vec(47.0 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, DC1Module::OUT2_OUTPUT));
 	}
+};
 
-	addChild(createScrew<ScrewSilver>(Vec(0, 0)));
-	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, 0)));
-	addChild(createScrew<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-
-	addParam(createParam<XFXGrungeSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, DC1Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
-
-	addParam(createParam<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC1Module::TONE_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC1Module::DIST_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 203.3 - 33.44/2), module, DC1Module::MIX_PARAM, 0.0, 1.0, 1.0));
-	addParam(createParam<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 257.0 - 33.44/2), module, DC1Module::LEVEL_PARAM, 0.0, 1.0, 0.75));
-
-	addInput(createInput<XFXGrungePort>(Vec(21.3 - 11.635, 95.0 - 10.08), module, DC1Module::TONE_INPUT));
-	addInput(createInput<XFXGrungePort>(Vec(21.3 - 11.635, 149.5 - 10.08), module, DC1Module::DIST_INPUT));
-	addInput(createInput<XFXGrungePort>(Vec(21.3 - 11.635, 203.3 - 10.08), module, DC1Module::MIX_INPUT));
-	addInput(createInput<XFXGrungePort>(Vec(21.3 - 11.635, 257.0 - 10.08), module, DC1Module::LEVEL_INPUT));
-
-	addInput(createInput<XFXGrungePort>(Vec(19.3 - 11.635, 305.4 - 10.08), module, DC1Module::IN1_INPUT));
-	addInput(createInput<XFXGrungePort>(Vec(47.0 - 11.635, 305.4 - 10.08), module, DC1Module::IN2_INPUT));
-
-	addOutput(createOutput<XFXGrungePort>(Vec(19.3 - 11.635, 332.7 - 10.08), module, DC1Module::OUT1_OUTPUT));
-	addOutput(createOutput<XFXGrungePort>(Vec(47.0 - 11.635, 332.7 - 10.08), module, DC1Module::OUT2_OUTPUT));
-}
+Model *modelDC1Module = Model::create<DC1Module, DC1ModuleWidget>("Blamsoft", "Blamsoft-XFXGrunge", "XFX Grunge", EFFECT_TAG, DISTORTION_TAG);

@@ -2,20 +2,10 @@
 
 using namespace rack;
 
+// Forward-declare the Plugin, defined in Template.cpp
 extern Plugin *plugin;
 
-////////////////////
-// module widgets
-////////////////////
-
-struct DC1ModuleWidget : ModuleWidget {
-	DC1ModuleWidget();
-};
-
-struct DC9ModuleWidget : ModuleWidget {
-	DC9ModuleWidget();
-};
-
-struct t00bModuleWidget : ModuleWidget {
-	t00bModuleWidget();
-};
+// Forward-declare each Model, defined in each module source file
+extern Model *modelDC1Module;
+extern Model *modelDC9Module;
+extern Model *modelt00bModule;

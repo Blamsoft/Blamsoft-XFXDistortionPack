@@ -6,7 +6,7 @@
 
 using namespace XFXTube;
 
-struct t00bodule : Module {
+struct t00bModule : Module {
 	enum ParamIds {
 		ENABLE_PARAM,
 		BASS_PARAM,
@@ -52,7 +52,7 @@ struct t00bodule : Module {
 	int model_prev;
 	std::string plugin_path;
 
-	t00bodule() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
+	t00bModule() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
 		dsp_properties = new data_t();
 		prev_dsp_properties = new data_t();
 		dsp_outputs = new outputs_t();
@@ -67,7 +67,7 @@ struct t00bodule : Module {
 		cross_fade_increment = 20;
 	}
 
-	~t00bodule() {
+	~t00bModule() {
 		delete dsp_properties;
 		delete prev_dsp_properties;
 		delete dsp_outputs;
@@ -79,7 +79,7 @@ struct t00bodule : Module {
 };
 
 
-void t00bodule::step() {
+void t00bModule::step() {
 	dsp_properties->audio_in_l_connected = true;
 	dsp_properties->audio_in_r_connected = true;
 	dsp_properties->audio_out_l_connected = true;
@@ -140,25 +140,25 @@ void t00bodule::step() {
 	dsp_properties->model = model;
 
 	dsp_properties->bass = params[BASS_PARAM].value;
-	dsp_properties->bass = clampf(dsp_properties->bass, 0.0, 1.0);
+	dsp_properties->bass = clamp(dsp_properties->bass, 0.0f, 1.0f);
 
 	dsp_properties->mid = params[MID_PARAM].value;
-	dsp_properties->mid = clampf(dsp_properties->mid, 0.0, 1.0);
+	dsp_properties->mid = clamp(dsp_properties->mid, 0.0f, 1.0f);
 
 	dsp_properties->treble = params[TREB_PARAM].value;
-	dsp_properties->treble = clampf(dsp_properties->treble, 0.0, 1.0);
+	dsp_properties->treble = clamp(dsp_properties->treble, 0.0f, 1.0f);
 
 	dsp_properties->dist_with_cv = params[DIST_PARAM].value;
 	dsp_properties->dist_with_cv += 0.1*inputs[DIST_INPUT].value;
-	dsp_properties->dist_with_cv = clampf(dsp_properties->dist_with_cv, 0.0, 1.0);
+	dsp_properties->dist_with_cv = clamp(dsp_properties->dist_with_cv, 0.0f, 1.0f);
 
 	dsp_properties->level_with_cv = params[LEVEL_PARAM].value;
 	dsp_properties->level_with_cv += 0.1*inputs[LEVEL_INPUT].value;
-	dsp_properties->level_with_cv = clampf(dsp_properties->level_with_cv, 0.0, 1.0);
+	dsp_properties->level_with_cv = clamp(dsp_properties->level_with_cv, 0.0f, 1.0f);
 
 	dsp_properties->mix_with_cv = params[MIX_PARAM].value;
 	dsp_properties->mix_with_cv += 0.1*inputs[MIX_INPUT].value;
-	dsp_properties->mix_with_cv = clampf(dsp_properties->mix_with_cv, 0.0, 1.0);
+	dsp_properties->mix_with_cv = clamp(dsp_properties->mix_with_cv, 0.0f, 1.0f);
 
 	inputs[IN1_INPUT].value *= 0.2;
 	inputs[IN2_INPUT].value *= 0.2;
@@ -256,46 +256,48 @@ struct XFXTubeSwitch : SVGSwitch, ToggleSwitch {
 	}
 };
 
-t00bModuleWidget::t00bModuleWidget() {
-	t00bodule *module = new t00bodule();
-	setModule(module);
-	module->plugin_path = plugin->path;
-	box.size = Vec(10*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
+struct t00bModuleWidget : ModuleWidget {
+	t00bModuleWidget(t00bModule *module) : ModuleWidget(module) {
+		module->plugin_path = plugin->path;
+		box.size = Vec(10*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
 
-	{
-		SVGPanel *panel = new SVGPanel();
-		panel->box.size = box.size;
-		panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXTubePanel.svg")));
-		addChild(panel);
+		{
+			SVGPanel *panel = new SVGPanel();
+			panel->box.size = box.size;
+			panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXTubePanel.svg")));
+			addChild(panel);
+		}
+
+		addChild(Widget::create<ScrewSilver>(Vec(RACK_GRID_WIDTH, 0)));
+		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
+		addChild(Widget::create<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+
+		addParam(ParamWidget::create<XFXTubeSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, t00bModule::ENABLE_PARAM, 0.0, 1.0, 1.0));
+
+		addParam(ParamWidget::create<XFXTubeSmallKnob>(Vec(30.5 - 30.1/2, 96.0 - 30.1/2), module, t00bModule::BASS_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXTubeSmallKnob>(Vec(box.size.x/2 - 30.1/2, 96.0 - 30.1/2), module, t00bModule::MID_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXTubeSmallKnob>(Vec(box.size.x - 32 - 30.1/2, 96.0 - 30.1/2), module, t00bModule::TREB_PARAM, 0.0, 1.0, 0.5));
+
+		addParam(ParamWidget::create<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 148.8 - 26.646/2), module, t00bModule::TONE_PARAM, 0.0, 1.0, 1.0));
+		addParam(ParamWidget::create<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 203.3 - 26.646/2), module, t00bModule::XBASS_PARAM, 0.0, 1.0, 0.0));	
+			
+		addParam(ParamWidget::create<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 148.8 - 33.44/2), module, t00bModule::DIST_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 203.3 - 33.44/2), module, t00bModule::MIX_PARAM, 0.0, 1.0, 1.0));
+		addParam(ParamWidget::create<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 257.0 - 33.44/2), module, t00bModule::LEVEL_PARAM, 0.0, 1.0, 0.75));
+
+		addParam(ParamWidget::create<XFXTubeLargeKnob>(Vec(105 - 33.44/2, 312 - 33.44/2), module, t00bModule::MODEL_PARAM, 0.0, 3.0, 0.0));
+
+		addInput(Port::create<XFXTubePort>(Vec(22.3 - 11.635, 149.5 - 10.08), Port::INPUT, module, t00bModule::DIST_INPUT));
+		addInput(Port::create<XFXTubePort>(Vec(22.3 - 11.635, 203.3 - 10.08), Port::INPUT, module, t00bModule::MIX_INPUT));
+		addInput(Port::create<XFXTubePort>(Vec(22.3 - 11.635, 257.0 - 10.08), Port::INPUT, module, t00bModule::LEVEL_INPUT));
+
+		addInput(Port::create<XFXTubePort>(Vec(20.3 - 11.635, 305.4 - 10.08), Port::INPUT, module, t00bModule::IN1_INPUT));
+		addInput(Port::create<XFXTubePort>(Vec(48.0 - 11.635, 305.4 - 10.08), Port::INPUT, module, t00bModule::IN2_INPUT));
+
+		addOutput(Port::create<XFXTubePort>(Vec(20.3 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, t00bModule::OUT1_OUTPUT));
+		addOutput(Port::create<XFXTubePort>(Vec(48.0 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, t00bModule::OUT2_OUTPUT));
 	}
+};
 
-	addChild(createScrew<ScrewSilver>(Vec(RACK_GRID_WIDTH, 0)));
-	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
-	addChild(createScrew<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-
-	addParam(createParam<XFXTubeSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, t00bodule::ENABLE_PARAM, 0.0, 1.0, 1.0));
-
-	addParam(createParam<XFXTubeSmallKnob>(Vec(30.5 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::BASS_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXTubeSmallKnob>(Vec(box.size.x/2 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::MID_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXTubeSmallKnob>(Vec(box.size.x - 32 - 30.1/2, 96.0 - 30.1/2), module, t00bodule::TREB_PARAM, 0.0, 1.0, 0.5));
-
-	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 148.8 - 26.646/2), module, t00bodule::TONE_PARAM, 0.0, 1.0, 1.0));
-	addParam(createParam<XFXTubeSwitch>(Vec(109.7 - 13.34/2, 203.3 - 26.646/2), module, t00bodule::XBASS_PARAM, 0.0, 1.0, 0.0));	
-		
-	addParam(createParam<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 148.8 - 33.44/2), module, t00bodule::DIST_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 203.3 - 33.44/2), module, t00bodule::MIX_PARAM, 0.0, 1.0, 1.0));
-	addParam(createParam<XFXTubeMediumKnob>(Vec(58 - 33.44/2, 257.0 - 33.44/2), module, t00bodule::LEVEL_PARAM, 0.0, 1.0, 0.75));
-
-	addParam(createParam<XFXTubeLargeKnob>(Vec(105 - 33.44/2, 312 - 33.44/2), module, t00bodule::MODEL_PARAM, 0.0, 3.0, 0.0));
-
-	addInput(createInput<XFXTubePort>(Vec(22.3 - 11.635, 149.5 - 10.08), module, t00bodule::DIST_INPUT));
-	addInput(createInput<XFXTubePort>(Vec(22.3 - 11.635, 203.3 - 10.08), module, t00bodule::MIX_INPUT));
-	addInput(createInput<XFXTubePort>(Vec(22.3 - 11.635, 257.0 - 10.08), module, t00bodule::LEVEL_INPUT));
-
-	addInput(createInput<XFXTubePort>(Vec(20.3 - 11.635, 305.4 - 10.08), module, t00bodule::IN1_INPUT));
-	addInput(createInput<XFXTubePort>(Vec(48.0 - 11.635, 305.4 - 10.08), module, t00bodule::IN2_INPUT));
-
-	addOutput(createOutput<XFXTubePort>(Vec(20.3 - 11.635, 332.7 - 10.08), module, t00bodule::OUT1_OUTPUT));
-	addOutput(createOutput<XFXTubePort>(Vec(48.0 - 11.635, 332.7 - 10.08), module, t00bodule::OUT2_OUTPUT));
-}
+Model *modelt00bModule = Model::create<t00bModule, t00bModuleWidget>("Blamsoft", "Blamsoft-XFXTube", "XFX Tube", EFFECT_TAG, DISTORTION_TAG);
