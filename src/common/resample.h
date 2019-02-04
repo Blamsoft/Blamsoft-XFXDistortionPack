@@ -1,3 +1,7 @@
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 #define SAMPLES_PER_ZERO_CROSSING 512
 #define KAISER_BETA 6
 #define NUMBER_OF_ZERO_CROSSINGS 6

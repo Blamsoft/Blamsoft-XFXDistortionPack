@@ -1,3 +1,7 @@
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 #include <math.h>
 #include "circular.h"
 #include "resample.h"

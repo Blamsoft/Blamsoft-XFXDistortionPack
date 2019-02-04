@@ -1,3 +1,7 @@
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 #include "XFXDistortionPack.hpp"
 
 // The plugin-wide instance of the Plugin class

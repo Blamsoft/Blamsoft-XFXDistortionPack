@@ -1,6 +1,7 @@
-// t00b Distortion Outputs
-// Copyright 2013 Blamsoft, Inc.
-
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 namespace XFXTube {
 
 class outputs_t {

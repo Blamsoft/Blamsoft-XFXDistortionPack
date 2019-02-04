@@ -1,3 +1,7 @@
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 #include "../common/types.h"
 #include "properties.h"
 #include "outputs.h"

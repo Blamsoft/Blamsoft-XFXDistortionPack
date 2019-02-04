@@ -1,3 +1,7 @@
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 // Pow Lookup Table
 #define POW_STEP_SIZE 0.000100
 const TJBox_UInt64 pow130_table[200001] = {

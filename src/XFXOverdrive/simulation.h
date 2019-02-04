@@ -1,3 +1,7 @@
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 #include "../common/types.h"
 #define CONST_DOUBLE_TYPE const TJBox_UInt64
 #define TABLE_DOUBLE_TYPE TJBox_UInt64

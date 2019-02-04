@@ -1,3 +1,7 @@
+#------------------------------------------------------------------------
+#  XFX Distortion Pack
+#  Copyright (C) 2019  Blamsoft, Inc.
+#------------------------------------------------------------------------
 RACK_DIR = ../..
 SLUG = Blamsoft-XFXDistortionPack
 VERSION = 0.6.0

@@ -1,3 +1,7 @@
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 #define CONST_DOUBLE_TYPE unsigned long long int
 #define TABLE_DOUBLE_TYPE unsigned long long int
 

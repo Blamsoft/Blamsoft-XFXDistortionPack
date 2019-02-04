@@ -1,5 +1,7 @@
-// t00b Distortion Properties
-// Copyright 2013 Blamsoft, Inc.
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 #define AUDIO_IN_L 0
 #define AUDIO_IN_R 1
 #define AUDIO_OUT_L 0

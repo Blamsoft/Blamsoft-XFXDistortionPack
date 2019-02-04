@@ -1,6 +1,7 @@
-// DC-1 Distortion Outputs
-// Copyright 2013 Blamsoft, Inc.
-
+//------------------------------------------------------------------------
+//  XFX Distortion Pack
+//  Copyright (C) 2019  Blamsoft, Inc.
+//------------------------------------------------------------------------
 namespace XFXGrunge {
 
 class outputs_t {
