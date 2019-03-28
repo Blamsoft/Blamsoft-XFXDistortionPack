@@ -10,6 +10,16 @@
 
 using namespace XFXGrunge;
 
+struct EnableParamQuantity : ParamQuantity {
+	std::string getDisplayValueString() override {
+		if (!module) return ui::Quantity::getDisplayValueString();
+		float v = getDisplayValue();
+		if (v == 0.f) return string::f("Off");
+		if (v == 1.f) return string::f("On");
+		return string::f("getDisplayValueString() error");
+	}
+};
+
 struct DC1Module : Module {
 	enum ParamIds {
 		ENABLE_PARAM,
@@ -48,7 +58,16 @@ struct DC1Module : Module {
 	bool cross_fade;
 	int onoffbypass_prev;
 
-	DC1Module() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
+	DC1Module() {
+		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
+
+		// min, max, default, name, units, base, mult, offset
+		params[ENABLE_PARAM].config<EnableParamQuantity>(0.f, 1.f, 1.f, "Enable");
+		params[TONE_PARAM].config(0.f, 1.f, 0.5f, "Tone", "", 0.f, 11.f, 0.f);
+		params[DIST_PARAM].config(0.f, 1.f, 0.5f, "Distortion", "", 0.f, 11.f, 0.f);
+		params[MIX_PARAM].config(0.f, 1.f, 1.f, "Mix", "%", 0.f, 100.f, 0.f);
+		params[LEVEL_PARAM].config(0.f, 1.f, 0.75f, "Level", "", 0.f, 11.f, 0.f);
+
 		dsp_properties = new data_t();
 		prev_dsp_properties = new data_t();
 		dsp_outputs = new outputs_t();
@@ -68,21 +87,21 @@ struct DC1Module : Module {
 		delete prev_dsp_state;
 	}
 	
-	void step() override;
+	void process(const ProcessArgs &args) override;
 };
 
 
-void DC1Module::step() {
+void DC1Module::process(const ProcessArgs &args) {
 	dsp_properties->audio_in_l_connected = true;
 	dsp_properties->audio_in_r_connected = true;
 	dsp_properties->audio_out_l_connected = true;
 	dsp_properties->audio_out_r_connected = true;
 
-	dsp_properties->system_sample_rate = engineGetSampleRate();
+	dsp_properties->system_sample_rate = args.sampleRate;
 	dsp_properties->quality = 2;
 
 	int onoffbypass = 0;
-	if (params[ENABLE_PARAM].value > 0) {
+	if (params[ENABLE_PARAM].getValue() > 0) {
 		onoffbypass = 1;
 	}
 	else {
@@ -106,27 +125,24 @@ void DC1Module::step() {
 	}
 	dsp_properties->onoffbypass = onoffbypass;
 
-	dsp_properties->tone_with_cv = params[TONE_PARAM].value;
-	dsp_properties->tone_with_cv += 0.1*inputs[TONE_INPUT].value;
+	dsp_properties->tone_with_cv = params[TONE_PARAM].getValue();
+	dsp_properties->tone_with_cv += 0.1*inputs[TONE_INPUT].getVoltage();
 	dsp_properties->tone_with_cv = clamp(dsp_properties->tone_with_cv, 0.0f, 1.0f);
 
-	dsp_properties->dist_with_cv = params[DIST_PARAM].value;
-	dsp_properties->dist_with_cv += 0.1*inputs[DIST_INPUT].value;
+	dsp_properties->dist_with_cv = params[DIST_PARAM].getValue();
+	dsp_properties->dist_with_cv += 0.1*inputs[DIST_INPUT].getVoltage();
 	dsp_properties->dist_with_cv = clamp(dsp_properties->dist_with_cv, 0.0f, 1.0f);
 
-	dsp_properties->level_with_cv = params[LEVEL_PARAM].value;
-	dsp_properties->level_with_cv += 0.1*inputs[LEVEL_INPUT].value;
+	dsp_properties->level_with_cv = params[LEVEL_PARAM].getValue();
+	dsp_properties->level_with_cv += 0.1*inputs[LEVEL_INPUT].getVoltage();
 	dsp_properties->level_with_cv = clamp(dsp_properties->level_with_cv, 0.0f, 1.0f);
 
-	dsp_properties->mix_with_cv = params[MIX_PARAM].value;
-	dsp_properties->mix_with_cv += 0.1*inputs[MIX_INPUT].value;
+	dsp_properties->mix_with_cv = params[MIX_PARAM].getValue();
+	dsp_properties->mix_with_cv += 0.1*inputs[MIX_INPUT].getVoltage();
 	dsp_properties->mix_with_cv = clamp(dsp_properties->mix_with_cv, 0.0f, 1.0f);
 
-	inputs[IN1_INPUT].value *= 0.2;
-	inputs[IN2_INPUT].value *= 0.2;
-
-	TJBox_AudioSample input_1 = inputs[IN1_INPUT].value; 
-	TJBox_AudioSample input_2 = inputs[IN2_INPUT].value; 
+	TJBox_AudioSample input_1 = 0.2f*inputs[IN1_INPUT].getVoltage(); 
+	TJBox_AudioSample input_2 = 0.2f*inputs[IN2_INPUT].getVoltage(); 
 	
 	TJBox_AudioSample *input_buffers[2];
 	input_buffers[0] = &input_1;
@@ -156,8 +172,8 @@ void DC1Module::step() {
 		prev_dsp_state->process(input_buffers_prev, output_buffers_prev, 1);
 
 		double cross_fader = (double)cross_fade_counter/dsp_properties->system_sample_rate;
-		outputs[OUT1_OUTPUT].value = cross_fader*output_1 + (1.0-cross_fader)*output_1_prev;
-		outputs[OUT2_OUTPUT].value = cross_fader*output_2 + (1.0-cross_fader)*output_2_prev;
+		outputs[OUT1_OUTPUT].setVoltage(cross_fader*output_1 + (1.0-cross_fader)*output_1_prev);
+		outputs[OUT2_OUTPUT].setVoltage(cross_fader*output_2 + (1.0-cross_fader)*output_2_prev);
 
 		if (cross_fade_counter < dsp_properties->system_sample_rate) {
         	cross_fade_counter += cross_fade_increment;
@@ -167,8 +183,8 @@ void DC1Module::step() {
         }
 	}
 	else {
-		outputs[OUT1_OUTPUT].value = output_1;
-		outputs[OUT2_OUTPUT].value = output_2;
+		outputs[OUT1_OUTPUT].setVoltage(output_1);
+		outputs[OUT2_OUTPUT].setVoltage(output_2);
 	}
 
 	outputs[OUT1_OUTPUT].value *= 5;
@@ -180,59 +196,51 @@ struct XFXGrungeKnob : SVGKnob {
         box.size = Vec(36, 36);
         minAngle = -0.75*M_PI;
         maxAngle = 0.75*M_PI;
-        setSVG(SVG::load(assetPlugin(plugin, "res/XFXGrungeKnob.svg")));
+        setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXGrungeKnob.svg")));
     }
 };
 
 struct XFXGrungePort : SVGPort {
 	XFXGrungePort() {
-		background->svg = SVG::load(assetPlugin(plugin, "res/XFXGrungePort.svg"));
-		background->wrap();
-		box.size = background->box.size;
+		setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXGrungePort.svg")));
 	}
 };
 
-struct XFXGrungeSwitch : SVGSwitch, ToggleSwitch {
+struct XFXGrungeSwitch : SVGSwitch {
 	XFXGrungeSwitch() {
-		addFrame(SVG::load(assetPlugin(plugin, "res/XFXGrungeSwitch0.svg")));
-		addFrame(SVG::load(assetPlugin(plugin, "res/XFXGrungeSwitch1.svg")));
+		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXGrungeSwitch0.svg")));
+		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXGrungeSwitch1.svg")));
 	}
 };
 
 struct DC1ModuleWidget : ModuleWidget {
-	DC1ModuleWidget(DC1Module *module) : ModuleWidget(module) {
-		box.size = Vec(6*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
+	DC1ModuleWidget(DC1Module *module) {
+		setModule(module);
+		setPanel(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXGrungePanel.svg")));
 
-		{
-			SVGPanel *panel = new SVGPanel();
-			panel->box.size = box.size;
-			panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXGrungePanel.svg")));
-			addChild(panel);
-		}
+		addChild(createWidget<ScrewSilver>(Vec(0, 0)));
+		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-		addChild(Widget::create<ScrewSilver>(Vec(0, 0)));
-		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, 0)));
-		addChild(Widget::create<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addParam(createParam<XFXGrungeSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, DC1Module::ENABLE_PARAM));
 
-		addParam(ParamWidget::create<XFXGrungeSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, DC1Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
+		addParam(createParam<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC1Module::TONE_PARAM));
+		addParam(createParam<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC1Module::DIST_PARAM));
+		addParam(createParam<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 203.3 - 33.44/2), module, DC1Module::MIX_PARAM));
+		addParam(createParam<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 257.0 - 33.44/2), module, DC1Module::LEVEL_PARAM));
 
-		addParam(ParamWidget::create<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC1Module::TONE_PARAM, 0.0, 1.0, 0.5));
-		addParam(ParamWidget::create<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC1Module::DIST_PARAM, 0.0, 1.0, 0.5));
-		addParam(ParamWidget::create<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 203.3 - 33.44/2), module, DC1Module::MIX_PARAM, 0.0, 1.0, 1.0));
-		addParam(ParamWidget::create<XFXGrungeKnob>(Vec(56.5 - 33.44/2, 257.0 - 33.44/2), module, DC1Module::LEVEL_PARAM, 0.0, 1.0, 0.75));
+		addInput(createInput<XFXGrungePort>(Vec(21.3 - 11.635, 95.0 - 10.08), module, DC1Module::TONE_INPUT));
+		addInput(createInput<XFXGrungePort>(Vec(21.3 - 11.635, 149.5 - 10.08), module, DC1Module::DIST_INPUT));
+		addInput(createInput<XFXGrungePort>(Vec(21.3 - 11.635, 203.3 - 10.08), module, DC1Module::MIX_INPUT));
+		addInput(createInput<XFXGrungePort>(Vec(21.3 - 11.635, 257.0 - 10.08), module, DC1Module::LEVEL_INPUT));
 
-		addInput(Port::create<XFXGrungePort>(Vec(21.3 - 11.635, 95.0 - 10.08), Port::INPUT, module, DC1Module::TONE_INPUT));
-		addInput(Port::create<XFXGrungePort>(Vec(21.3 - 11.635, 149.5 - 10.08), Port::INPUT, module, DC1Module::DIST_INPUT));
-		addInput(Port::create<XFXGrungePort>(Vec(21.3 - 11.635, 203.3 - 10.08), Port::INPUT, module, DC1Module::MIX_INPUT));
-		addInput(Port::create<XFXGrungePort>(Vec(21.3 - 11.635, 257.0 - 10.08), Port::INPUT, module, DC1Module::LEVEL_INPUT));
+		addInput(createInput<XFXGrungePort>(Vec(19.3 - 11.635, 305.4 - 10.08), module, DC1Module::IN1_INPUT));
+		addInput(createInput<XFXGrungePort>(Vec(47.0 - 11.635, 305.4 - 10.08), module, DC1Module::IN2_INPUT));
 
-		addInput(Port::create<XFXGrungePort>(Vec(19.3 - 11.635, 305.4 - 10.08), Port::INPUT, module, DC1Module::IN1_INPUT));
-		addInput(Port::create<XFXGrungePort>(Vec(47.0 - 11.635, 305.4 - 10.08), Port::INPUT, module, DC1Module::IN2_INPUT));
-
-		addOutput(Port::create<XFXGrungePort>(Vec(19.3 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, DC1Module::OUT1_OUTPUT));
-		addOutput(Port::create<XFXGrungePort>(Vec(47.0 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, DC1Module::OUT2_OUTPUT));
+		addOutput(createOutput<XFXGrungePort>(Vec(19.3 - 11.635, 332.7 - 10.08), module, DC1Module::OUT1_OUTPUT));
+		addOutput(createOutput<XFXGrungePort>(Vec(47.0 - 11.635, 332.7 - 10.08), module, DC1Module::OUT2_OUTPUT));
 	}
 };
 
-Model *modelDC1Module = Model::create<DC1Module, DC1ModuleWidget>("Blamsoft", "Blamsoft-XFXGrunge", "XFX Grunge", EFFECT_TAG, DISTORTION_TAG);
+Model *modelDC1Module = createModel<DC1Module, DC1ModuleWidget>("Blamsoft-XFXGrunge");

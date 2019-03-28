@@ -10,6 +10,16 @@
 
 using namespace XFXOverdrive;
 
+struct EnableParamQuantity : ParamQuantity {
+	std::string getDisplayValueString() override {
+		if (!module) return ui::Quantity::getDisplayValueString();
+		float v = getDisplayValue();
+		if (v == 0.f) return string::f("Off");
+		if (v == 1.f) return string::f("On");
+		return string::f("getDisplayValueString() error");
+	}
+};
+
 struct DC9Module : Module {
 	enum ParamIds {
 		ENABLE_PARAM,
@@ -48,7 +58,16 @@ struct DC9Module : Module {
 	bool cross_fade;
 	int onoffbypass_prev;
 
-	DC9Module() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
+	DC9Module() {
+		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
+
+		// min, max, default, name, units, base, mult, offset
+		params[ENABLE_PARAM].config<EnableParamQuantity>(0.f, 1.f, 1.f, "Enable");
+		params[TONE_PARAM].config(0.f, 1.f, 0.5f, "Tone", "", 0.f, 11.f, 0.f);
+		params[DRIVE_PARAM].config(0.f, 1.f, 0.5f, "Drive", "", 0.f, 11.f, 0.f);
+		params[MIX_PARAM].config(0.f, 1.f, 1.f, "Mix", "%", 0.f, 100.f, 0.f);
+		params[LEVEL_PARAM].config(0.f, 1.f, 0.75f, "Level", "", 0.f, 11.f, 0.f);
+
 		dsp_properties = new data_t();
 		prev_dsp_properties = new data_t();
 		dsp_outputs = new outputs_t();
@@ -68,21 +87,21 @@ struct DC9Module : Module {
 		delete prev_dsp_state;
 	}
 	
-	void step() override;
+	void process(const ProcessArgs &args) override;
 };
 
 
-void DC9Module::step() {
+void DC9Module::process(const ProcessArgs &args) {
 	dsp_properties->audio_in_l_connected = true;
 	dsp_properties->audio_in_r_connected = true;
 	dsp_properties->audio_out_l_connected = true;
 	dsp_properties->audio_out_r_connected = true;
 
-	dsp_properties->system_sample_rate = engineGetSampleRate();
+	dsp_properties->system_sample_rate = args.sampleRate;
 	dsp_properties->quality = 2;
 
 	int onoffbypass = 0;
-	if (params[ENABLE_PARAM].value > 0) {
+	if (params[ENABLE_PARAM].getValue() > 0) {
 		onoffbypass = 1;
 	}
 	else {
@@ -106,27 +125,24 @@ void DC9Module::step() {
 	}
 	dsp_properties->onoffbypass = onoffbypass;
 
-	dsp_properties->tone_with_cv = params[TONE_PARAM].value;
-	dsp_properties->tone_with_cv += 0.1*inputs[TONE_INPUT].value;
+	dsp_properties->tone_with_cv = params[TONE_PARAM].getValue();
+	dsp_properties->tone_with_cv += 0.1*inputs[TONE_INPUT].getVoltage();
 	dsp_properties->tone_with_cv = clamp(dsp_properties->tone_with_cv, 0.0f, 1.0f);
 
-	dsp_properties->drive_with_cv = params[DRIVE_PARAM].value;
-	dsp_properties->drive_with_cv += 0.1*inputs[DRIVE_INPUT].value;
+	dsp_properties->drive_with_cv = params[DRIVE_PARAM].getValue();
+	dsp_properties->drive_with_cv += 0.1*inputs[DRIVE_INPUT].getVoltage();
 	dsp_properties->drive_with_cv = clamp(dsp_properties->drive_with_cv, 0.0f, 1.0f);
 
-	dsp_properties->level_with_cv = params[LEVEL_PARAM].value;
-	dsp_properties->level_with_cv += 0.1*inputs[LEVEL_INPUT].value;
+	dsp_properties->level_with_cv = params[LEVEL_PARAM].getValue();
+	dsp_properties->level_with_cv += 0.1*inputs[LEVEL_INPUT].getVoltage();
 	dsp_properties->level_with_cv = clamp(dsp_properties->level_with_cv, 0.0f, 1.0f);
 
-	dsp_properties->mix_with_cv = params[MIX_PARAM].value;
-	dsp_properties->mix_with_cv += 0.1*inputs[MIX_INPUT].value;
+	dsp_properties->mix_with_cv = params[MIX_PARAM].getValue();
+	dsp_properties->mix_with_cv += 0.1*inputs[MIX_INPUT].getVoltage();
 	dsp_properties->mix_with_cv = clamp(dsp_properties->mix_with_cv, 0.0f, 1.0f);
 
-	inputs[IN1_INPUT].value *= 0.2;
-	inputs[IN2_INPUT].value *= 0.2;
-
-	TJBox_AudioSample input_1 = inputs[IN1_INPUT].value; 
-	TJBox_AudioSample input_2 = inputs[IN2_INPUT].value;
+	TJBox_AudioSample input_1 = 0.2f*inputs[IN1_INPUT].getVoltage(); 
+	TJBox_AudioSample input_2 = 0.2f*inputs[IN2_INPUT].getVoltage();
 	
 	TJBox_AudioSample *input_buffers[2];
 	input_buffers[0] = &input_1;
@@ -156,8 +172,8 @@ void DC9Module::step() {
 		prev_dsp_state->process(input_buffers_prev, output_buffers_prev, 1);
 
 		double cross_fader = (double)cross_fade_counter/dsp_properties->system_sample_rate;
-		outputs[OUT1_OUTPUT].value = cross_fader*output_1 + (1.0-cross_fader)*output_1_prev;
-		outputs[OUT2_OUTPUT].value = cross_fader*output_2 + (1.0-cross_fader)*output_2_prev;
+		outputs[OUT1_OUTPUT].setVoltage(cross_fader*output_1 + (1.0-cross_fader)*output_1_prev);
+		outputs[OUT2_OUTPUT].setVoltage(cross_fader*output_2 + (1.0-cross_fader)*output_2_prev);
 
 		if (cross_fade_counter < dsp_properties->system_sample_rate) {
         	cross_fade_counter += cross_fade_increment;
@@ -167,8 +183,8 @@ void DC9Module::step() {
         }
 	}
 	else {
-		outputs[OUT1_OUTPUT].value = output_1;
-		outputs[OUT2_OUTPUT].value = output_2;
+		outputs[OUT1_OUTPUT].setVoltage(output_1);
+		outputs[OUT2_OUTPUT].setVoltage(output_2);
 	}
 
 	outputs[OUT1_OUTPUT].value *= 5;
@@ -180,59 +196,51 @@ struct XFXOverdriveKnob : SVGKnob {
         box.size = Vec(36, 36);
         minAngle = -0.75*M_PI;
         maxAngle = 0.75*M_PI;
-        setSVG(SVG::load(assetPlugin(plugin, "res/XFXOverdriveKnob.svg")));
+        setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXOverdriveKnob.svg")));
     }
 };
 
 struct XFXOverdrivePort : SVGPort {
 	XFXOverdrivePort() {
-		background->svg = SVG::load(assetPlugin(plugin, "res/XFXOverdrivePort.svg"));
-		background->wrap();
-		box.size = background->box.size;
+		setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXOverdrivePort.svg")));
 	}
 };
 
-struct XFXOverdriveSwitch : SVGSwitch, ToggleSwitch {
+struct XFXOverdriveSwitch : SVGSwitch {
 	XFXOverdriveSwitch() {
-		addFrame(SVG::load(assetPlugin(plugin, "res/XFXOverdriveSwitch0.svg")));
-		addFrame(SVG::load(assetPlugin(plugin, "res/XFXOverdriveSwitch1.svg")));
+		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXOverdriveSwitch0.svg")));
+		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXOverdriveSwitch1.svg")));
 	}
 };
 
 struct DC9ModuleWidget : ModuleWidget {
-	DC9ModuleWidget(DC9Module *module) : ModuleWidget(module) {
-		box.size = Vec(6*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
+	DC9ModuleWidget(DC9Module *module) {
+		setModule(module);
+		setPanel(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXOverdrivePanel.svg")));
 
-		{
-			SVGPanel *panel = new SVGPanel();
-			panel->box.size = box.size;
-			panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXOverdrivePanel.svg")));
-			addChild(panel);
-		}
+		addChild(createWidget<ScrewSilver>(Vec(0, 0)));
+		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-		addChild(Widget::create<ScrewSilver>(Vec(0, 0)));
-		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, 0)));
-		addChild(Widget::create<ScrewSilver>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 1 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addParam(createParam<XFXOverdriveSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, DC9Module::ENABLE_PARAM));
 
-		addParam(ParamWidget::create<XFXOverdriveSwitch>(Vec(box.size.x/2 - 13.34/2, 48), module, DC9Module::ENABLE_PARAM, 0.0, 1.0, 1.0));
+		addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC9Module::TONE_PARAM));
+		addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC9Module::DRIVE_PARAM));
+		addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 203.3 - 33.44/2), module, DC9Module::MIX_PARAM));
+		addParam(createParam<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 257.0 - 33.44/2), module, DC9Module::LEVEL_PARAM));
 
-		addParam(ParamWidget::create<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 95.0 - 33.44/2), module, DC9Module::TONE_PARAM, 0.0, 1.0, 0.5));
-		addParam(ParamWidget::create<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 149.5 - 33.44/2), module, DC9Module::DRIVE_PARAM, 0.0, 1.0, 0.5));
-		addParam(ParamWidget::create<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 203.3 - 33.44/2), module, DC9Module::MIX_PARAM, 0.0, 1.0, 1.0));
-		addParam(ParamWidget::create<XFXOverdriveKnob>(Vec(56.5 - 33.44/2, 257.0 - 33.44/2), module, DC9Module::LEVEL_PARAM, 0.0, 1.0, 0.75));
+		addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 95.0 - 10.08), module, DC9Module::TONE_INPUT));
+		addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 149.5 - 10.08), module, DC9Module::DRIVE_INPUT));
+		addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 203.3 - 10.08), module, DC9Module::MIX_INPUT));
+		addInput(createInput<XFXOverdrivePort>(Vec(21.3 - 11.635, 257.0 - 10.08), module, DC9Module::LEVEL_INPUT));
 
-		addInput(Port::create<XFXOverdrivePort>(Vec(21.3 - 11.635, 95.0 - 10.08), Port::INPUT, module, DC9Module::TONE_INPUT));
-		addInput(Port::create<XFXOverdrivePort>(Vec(21.3 - 11.635, 149.5 - 10.08), Port::INPUT, module, DC9Module::DRIVE_INPUT));
-		addInput(Port::create<XFXOverdrivePort>(Vec(21.3 - 11.635, 203.3 - 10.08), Port::INPUT, module, DC9Module::MIX_INPUT));
-		addInput(Port::create<XFXOverdrivePort>(Vec(21.3 - 11.635, 257.0 - 10.08), Port::INPUT, module, DC9Module::LEVEL_INPUT));
+		addInput(createInput<XFXOverdrivePort>(Vec(19.3 - 11.635, 305.4 - 10.08), module, DC9Module::IN1_INPUT));
+		addInput(createInput<XFXOverdrivePort>(Vec(47.0 - 11.635, 305.4 - 10.08), module, DC9Module::IN2_INPUT));
 
-		addInput(Port::create<XFXOverdrivePort>(Vec(19.3 - 11.635, 305.4 - 10.08), Port::INPUT, module, DC9Module::IN1_INPUT));
-		addInput(Port::create<XFXOverdrivePort>(Vec(47.0 - 11.635, 305.4 - 10.08), Port::INPUT, module, DC9Module::IN2_INPUT));
-
-		addOutput(Port::create<XFXOverdrivePort>(Vec(19.3 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, DC9Module::OUT1_OUTPUT));
-		addOutput(Port::create<XFXOverdrivePort>(Vec(47.0 - 11.635, 332.7 - 10.08), Port::OUTPUT, module, DC9Module::OUT2_OUTPUT));
+		addOutput(createOutput<XFXOverdrivePort>(Vec(19.3 - 11.635, 332.7 - 10.08), module, DC9Module::OUT1_OUTPUT));
+		addOutput(createOutput<XFXOverdrivePort>(Vec(47.0 - 11.635, 332.7 - 10.08), module, DC9Module::OUT2_OUTPUT));
 	}
 };
 
-Model *modelDC9Module = Model::create<DC9Module, DC9ModuleWidget>("Blamsoft", "Blamsoft-XFXOverdrive", "XFX Overdrive", EFFECT_TAG, DISTORTION_TAG);
+Model *modelDC9Module = createModel<DC9Module, DC9ModuleWidget>("Blamsoft-XFXOverdrive");
