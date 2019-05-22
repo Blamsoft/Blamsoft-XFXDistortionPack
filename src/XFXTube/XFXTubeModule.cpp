@@ -12,7 +12,7 @@ using namespace XFXTube;
 
 struct EnableParamQuantity : ParamQuantity {
 	std::string getDisplayValueString() override {
-		if (!module) return ui::Quantity::getDisplayValueString();
+		if (!module) return Quantity::getDisplayValueString();
 		float v = getDisplayValue();
 		if (v == 0.f) return string::f("Off");
 		if (v == 1.f) return string::f("On");
@@ -22,7 +22,7 @@ struct EnableParamQuantity : ParamQuantity {
 
 struct ModelParamQuantity : ParamQuantity {
 	std::string getDisplayValueString() override {
-		if (!module) return ui::Quantity::getDisplayValueString();
+		if (!module) return Quantity::getDisplayValueString();
 		float v = getDisplayValue();
 		if (v == 0.f) return string::f("A");
 		if (v == 1.f) return string::f("B");
@@ -81,16 +81,16 @@ struct t00bModule : Module {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
 
 		// min, max, default, name, units, base, mult, offset
-		params[ENABLE_PARAM].config<EnableParamQuantity>(0.f, 1.f, 1.f, "Enable");
-		params[BASS_PARAM].config(0.f, 1.f, 0.5f, "Bass", "", 0.f, 22.f, -11.f);
-		params[MID_PARAM].config(0.f, 1.f, 0.5f, "Mid", "", 0.f, 22.f, -11.f);
-		params[TREB_PARAM].config(0.f, 1.f, 0.5f, "Treble", "", 0.f, 22.f, -11.f);
-		params[DIST_PARAM].config(0.f, 1.f, 0.5f, "Distortion", "", 0.f, 11.f, 0.f);
-		params[TONE_PARAM].config<EnableParamQuantity>(0.f, 1.f, 1.f, "Tone");
-		params[MIX_PARAM].config(0.f, 1.f, 1.f, "Mix", "%", 0.f, 100.f, 0.f);
-		params[XBASS_PARAM].config<EnableParamQuantity>(0.f, 1.f, 0.f, "Extra Bass");
-		params[LEVEL_PARAM].config(0.f, 1.f, 0.75f, "Level", "", 0.f, 11.f, 0.f);
-		params[MODEL_PARAM].config<ModelParamQuantity>(0.f, 3.f, 0.f, "Model");
+		configParam<EnableParamQuantity>(ENABLE_PARAM, 0.f, 1.f, 1.f, "Enable");
+		configParam(BASS_PARAM, 0.f, 1.f, 0.5f, "Bass", "", 0.f, 22.f, -11.f);
+		configParam(MID_PARAM, 0.f, 1.f, 0.5f, "Mid", "", 0.f, 22.f, -11.f);
+		configParam(TREB_PARAM, 0.f, 1.f, 0.5f, "Treble", "", 0.f, 22.f, -11.f);
+		configParam(DIST_PARAM, 0.f, 1.f, 0.5f, "Distortion", "", 0.f, 11.f, 0.f);
+		configParam<EnableParamQuantity>(TONE_PARAM, 0.f, 1.f, 1.f, "Tone");
+		configParam(MIX_PARAM, 0.f, 1.f, 1.f, "Mix", "%", 0.f, 100.f, 0.f);
+		configParam<EnableParamQuantity>(XBASS_PARAM, 0.f, 1.f, 0.f, "Extra Bass");
+		configParam(LEVEL_PARAM, 0.f, 1.f, 0.75f, "Level", "", 0.f, 11.f, 0.f);
+		configParam<ModelParamQuantity>(MODEL_PARAM, 0.f, 3.f, 0.f, "Model");
 
 		dsp_properties = new data_t();
 		prev_dsp_properties = new data_t();
@@ -249,7 +249,7 @@ void t00bModule::process(const ProcessArgs &args) {
 	outputs[OUT2_OUTPUT].value *= 5;
 }
 
-struct XFXTubeLargeKnob : SVGKnob {
+struct XFXTubeLargeKnob : SvgKnob {
     XFXTubeLargeKnob() {
         box.size = Vec(54, 54);
         minAngle = -0.3*M_PI;
@@ -259,7 +259,7 @@ struct XFXTubeLargeKnob : SVGKnob {
     }
 };
 
-struct XFXTubeMediumKnob : SVGKnob {
+struct XFXTubeMediumKnob : SvgKnob {
     XFXTubeMediumKnob() {
         box.size = Vec(42, 42);
         minAngle = -0.75*M_PI;
@@ -268,7 +268,7 @@ struct XFXTubeMediumKnob : SVGKnob {
     }
 };
 
-struct XFXTubeSmallKnob : SVGKnob {
+struct XFXTubeSmallKnob : SvgKnob {
     XFXTubeSmallKnob() {
         box.size = Vec(36, 36);
         minAngle = -0.75*M_PI;
@@ -277,13 +277,13 @@ struct XFXTubeSmallKnob : SVGKnob {
     }
 };
 
-struct XFXTubePort : SVGPort {
+struct XFXTubePort : SvgPort {
 	XFXTubePort() {
 		setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXTubePort.svg")));
 	}
 };
 
-struct XFXTubeSwitch : SVGSwitch {
+struct XFXTubeSwitch : SvgSwitch {
 	XFXTubeSwitch() {
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXTubeSwitch0.svg")));
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXTubeSwitch1.svg")));

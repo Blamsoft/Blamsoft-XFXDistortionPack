@@ -14,16 +14,19 @@
 		{
 			"slug": "Blamsoft-XFXGrunge",
 			"name": "XFX Grunge",
+			"description": "Distortion Stompbox",
 			"tags": ["Effect", "Distortion"]
 		},
 		{
 			"slug": "Blamsoft-XFXOverdrive",
 			"name": "XFX Overdrive",
+			"description": "Distortion Stompbox",
 			"tags": ["Effect", "Distortion"]
 		},
 		{
 			"slug": "Blamsoft-XFXTube",
 			"name": "XFX Tube",
+			"description": "Tube Distortion",
 			"tags": ["Effect", "Distortion"]
 		}
 	]

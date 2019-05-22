@@ -12,7 +12,7 @@ using namespace XFXOverdrive;
 
 struct EnableParamQuantity : ParamQuantity {
 	std::string getDisplayValueString() override {
-		if (!module) return ui::Quantity::getDisplayValueString();
+		if (!module) return Quantity::getDisplayValueString();
 		float v = getDisplayValue();
 		if (v == 0.f) return string::f("Off");
 		if (v == 1.f) return string::f("On");
@@ -62,11 +62,11 @@ struct DC9Module : Module {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
 
 		// min, max, default, name, units, base, mult, offset
-		params[ENABLE_PARAM].config<EnableParamQuantity>(0.f, 1.f, 1.f, "Enable");
-		params[TONE_PARAM].config(0.f, 1.f, 0.5f, "Tone", "", 0.f, 11.f, 0.f);
-		params[DRIVE_PARAM].config(0.f, 1.f, 0.5f, "Drive", "", 0.f, 11.f, 0.f);
-		params[MIX_PARAM].config(0.f, 1.f, 1.f, "Mix", "%", 0.f, 100.f, 0.f);
-		params[LEVEL_PARAM].config(0.f, 1.f, 0.75f, "Level", "", 0.f, 11.f, 0.f);
+		configParam<EnableParamQuantity>(ENABLE_PARAM, 0.f, 1.f, 1.f, "Enable");
+		configParam(TONE_PARAM, 0.f, 1.f, 0.5f, "Tone", "", 0.f, 11.f, 0.f);
+		configParam(DRIVE_PARAM, 0.f, 1.f, 0.5f, "Drive", "", 0.f, 11.f, 0.f);
+		configParam(MIX_PARAM, 0.f, 1.f, 1.f, "Mix", "%", 0.f, 100.f, 0.f);
+		configParam(LEVEL_PARAM, 0.f, 1.f, 0.75f, "Level", "", 0.f, 11.f, 0.f);
 
 		dsp_properties = new data_t();
 		prev_dsp_properties = new data_t();
@@ -191,7 +191,7 @@ void DC9Module::process(const ProcessArgs &args) {
 	outputs[OUT2_OUTPUT].value *= 5;
 }
 
-struct XFXOverdriveKnob : SVGKnob {
+struct XFXOverdriveKnob : SvgKnob {
     XFXOverdriveKnob() {
         box.size = Vec(36, 36);
         minAngle = -0.75*M_PI;
@@ -200,13 +200,13 @@ struct XFXOverdriveKnob : SVGKnob {
     }
 };
 
-struct XFXOverdrivePort : SVGPort {
+struct XFXOverdrivePort : SvgPort {
 	XFXOverdrivePort() {
 		setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXOverdrivePort.svg")));
 	}
 };
 
-struct XFXOverdriveSwitch : SVGSwitch {
+struct XFXOverdriveSwitch : SvgSwitch {
 	XFXOverdriveSwitch() {
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXOverdriveSwitch0.svg")));
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXOverdriveSwitch1.svg")));
